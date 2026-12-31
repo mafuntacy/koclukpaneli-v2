@@ -6,6 +6,7 @@ import { Card, Hata } from "@/components/ui/card";
 import { BaslangicSayfasi } from "@/features/hesap/BaslangicSayfasi";
 import { GirisSayfasi } from "@/features/hesap/GirisSayfasi";
 import { anaSayfa, OturumProvider, useHesap, useOturum, type Hesap } from "@/features/hesap/oturum";
+import { GizlilikSayfasi, KosullarSayfasi } from "@/features/hesap/YasalSayfalar";
 import { YeniSifreSayfasi } from "@/features/hesap/YeniSifreSayfasi";
 import { YoneticiSayfasi } from "@/features/hesap/YoneticiSayfasi";
 import { KocSayfasi } from "@/features/ogrenciler/KocSayfasi";
@@ -58,6 +59,8 @@ export function Uygulama() {
           <Routes>
             <Route path="/giris" element={<GirisSayfasi />} />
             <Route path="/yeni-sifre" element={<YeniSifreSayfasi />} />
+            <Route path="/gizlilik" element={<GizlilikSayfasi />} />
+            <Route path="/kosullar" element={<KosullarSayfasi />} />
             <Route element={<Cerceve />}>
               <Route index element={<AnaYonlendirme />} />
               <Route path="/baslangic" element={<BaslangicSayfasi />} />

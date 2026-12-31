@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
-import { Navigate } from "react-router";
+import { Link, Navigate } from "react-router";
 import { Button } from "@/components/ui/button";
 import { Card, Hata } from "@/components/ui/card";
 import { Field, Input } from "@/components/ui/field";
@@ -95,6 +95,10 @@ export function GirisSayfasi() {
           {mod !== "sifre" && <button type="button" onClick={() => gec("sifre")}>Şifremi unuttum</button>}
         </div>
       </Card>
+      <p className="flex justify-center gap-4 text-xs text-muted-foreground">
+        <Link to="/gizlilik" className="underline">Gizlilik</Link>
+        <Link to="/kosullar" className="underline">Kullanım koşulları</Link>
+      </p>
     </main>
   );
 }
