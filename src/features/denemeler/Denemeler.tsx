@@ -5,10 +5,11 @@ import { Card, Hata } from "@/components/ui/card";
 import type { Ogrenci } from "@/features/ogrenciler/sinavlar";
 import { netHesapla } from "@/lib/net";
 import { supabase } from "@/lib/supabase";
+import { tarihYaz } from "@/lib/tarih";
 import { hataMetni } from "@/lib/utils";
 import { bolumAdi, TUR_ADI } from "./bolumler";
 import { DenemeFormu } from "./DenemeFormu";
-import { denemeNeti, netFarki, netYaz, tarihYaz, type Deneme } from "./sonuc";
+import { denemeNeti, netFarki, netYaz, type Deneme } from "./sonuc";
 
 /** koc: hepsini düzenler. Öğrenci yalnızca kendi girdiği denemeleri düzenler. */
 export function Denemeler({ ogrenci, koc }: { ogrenci: Ogrenci; koc: boolean }) {

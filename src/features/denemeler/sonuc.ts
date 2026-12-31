@@ -29,4 +29,3 @@ export function netFarki(liste: Deneme[], sira: number): number | null {
 }
 
 export const netYaz = (n: number) => n.toLocaleString("tr-TR", { maximumFractionDigits: 2 });
-export const tarihYaz = (iso: string) => iso.split("-").reverse().join(".");

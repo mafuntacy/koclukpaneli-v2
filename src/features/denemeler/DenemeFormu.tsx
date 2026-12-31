@@ -6,12 +6,12 @@ import { Field, Input, Select } from "@/components/ui/field";
 import type { Ogrenci } from "@/features/ogrenciler/sinavlar";
 import { toplamNet, type DenemeTuru } from "@/lib/net";
 import { supabase } from "@/lib/supabase";
+import { bugun } from "@/lib/tarih";
 import { hataMetni } from "@/lib/utils";
 import { bolumler, denemeTurleri, TUR_ADI } from "./bolumler";
 import { netYaz, type Deneme } from "./sonuc";
 
 type Puan = { correct: string; wrong: string };
-const bugun = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Istanbul" });
 
 export function DenemeFormu({ ogrenci, deneme, kapat }: { ogrenci: Ogrenci; deneme: Deneme | null; kapat: () => void }) {
   const queryClient = useQueryClient();

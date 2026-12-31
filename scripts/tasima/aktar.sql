@@ -198,14 +198,14 @@ select prog.id,
   coalesce(pg_temp.sayi(t->'topicMinutes'), 0), coalesce(pg_temp.sayi(t->'questionMinutes'), 0),
   coalesce(pg_temp.sayi(t->'questionCount'), 0), coalesce(pg_temp.sayi(t->'reviewMinutes'), 0), pg_temp.metin(t->>'note'),
   coalesce(t->>'completed' = 'true', false) or coalesce(l.completed, false),
-  least(greatest(l.solved, 0), 5000), least(greatest(l.minutes, 0), 10000), coalesce(l.updated_at, now())
+  case when l.solved is not null then least(greatest(l.solved, 0), 5000) end, case when l.minutes is not null then least(greatest(l.minutes, 0), 10000) end, coalesce(l.updated_at, now())
 from prog cross join lateral jsonb_array_elements(pg_temp.dizi(prog.j->'tasks')) with ordinality as x(t, n)
 left join gunluk l on l.coach_id = prog.coach_id and l.legacy_id = prog.og_legacy and l.plan_id = prog.legacy_id and l.task_id = t->>'id'
 where jsonb_typeof(t) = 'object';
 
 insert into public.homework (id, student_id, subject, topic, target_count, due_date, note, solved, minutes, attempts, submitted_at, created_at)
 select w.id, s.id, w.subject, w.topic, nullif(greatest(w.target_count, 0), 0), w.due_date, w.note,
-  least(greatest(w.solved, 0), 5000), least(greatest(w.minutes, 0), 10000), w.attempts, w.submitted_at, w.created_at
+  case when w.solved is not null then least(greatest(w.solved, 0), 5000) end, case when w.minutes is not null then least(greatest(w.minutes, 0), 10000) end, w.attempts, w.submitted_at, w.created_at
 from eski.homework w join bag b on b.user_id = w.student_user_id
 join public.students s on s.coach_id = b.coach_id and s.legacy_id = b.legacy_id;
 
