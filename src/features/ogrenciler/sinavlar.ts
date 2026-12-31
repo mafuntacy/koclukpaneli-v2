@@ -1,4 +1,7 @@
-export { GRADES as SINIFLAR } from "@/features/konular/mufredat";
+import { GRADES as SINIFLAR } from "@/features/konular/mufredat";
+
+export { SINIFLAR };
+export const sinifAdi = (v: string) => SINIFLAR.find((s) => s.value === v)?.label ?? v;
 
 export const SINAVLAR = [
   { value: "LGS", label: "LGS" },
@@ -11,3 +14,5 @@ export const SINAVLAR = [
 
 export type Sinav = (typeof SINAVLAR)[number]["value"];
 export const sinavAdi = (v: string) => SINAVLAR.find((s) => s.value === v)?.label ?? v;
+
+export type Ogrenci = { id: string; full_name: string; exam_type: Sinav; grade: string | null };

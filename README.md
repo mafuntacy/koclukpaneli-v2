@@ -22,7 +22,7 @@
 ## Klasörler
 
 - `src/app`: yönlendirme ve giriş koruması
-- `src/features`: hesap, öğrenciler, konular; her özellik kendi klasöründe
+- `src/features`: hesap, öğrenciler, konular, denemeler; her özellik kendi klasöründe
 - `src/components`: ortak arayüz parçaları
 - `src/lib`: Supabase bağlantısı, net hesabı
 - `supabase`: tablolar, erişim kuralları ve testleri

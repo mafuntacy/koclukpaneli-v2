@@ -1,6 +1,7 @@
 import type { Session } from "@supabase/supabase-js";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import type { Ogrenci } from "@/features/ogrenciler/sinavlar";
 import { supabase } from "@/lib/supabase";
 
 type Durum = { yukleniyor: boolean; session: Session | null };
@@ -28,7 +29,7 @@ export const useOturum = () => useContext(OturumContext);
 export type Hesap = {
   yonetici: boolean;
   koc: { display_name: string; status: "pending" | "approved" | "rejected" } | null;
-  ogrenci: { id: string; full_name: string; exam_type: string; grade: string | null } | null;
+  ogrenci: Ogrenci | null;
   istek: { full_name: string } | null;
 };
 
@@ -47,7 +48,7 @@ export function useHesap() {
       ]);
       const hata = rol.error ?? koc.error ?? ogrenci.error ?? istek.error;
       if (hata) throw hata;
-      return { yonetici: Boolean(rol.data), koc: koc.data, ogrenci: ogrenci.data, istek: istek.data };
+      return { yonetici: Boolean(rol.data), koc: koc.data, ogrenci: ogrenci.data as Ogrenci | null, istek: istek.data };
     },
   });
 }

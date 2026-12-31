@@ -72,6 +72,25 @@ with d as (update public.homework set target_count = 1 returning 1) select count
 select pg_temp.beklenen('öğrenci ödevi değiştiremez', :'ok');
 select pg_temp.reddedilir('öğrenci koç olamaz', format('insert into public.coaches(user_id,display_name) values (%L,''Sahte'')', :'ogr1'));
 
+-- Denemeler
+select public.save_exam(:'s1', 'tyt', 'Deneme 1', current_date - 1, '[{"key":"turkce","correct":30,"wrong":4},{"key":"matematik","correct":10,"wrong":0}]') as e1 \gset
+select pg_temp.beklenen('öğrenci deneme girer', (select entered_by_student from public.exams where id = :'e1') and (select count(*) = 2 from public.exam_sections where exam_id = :'e1'));
+select public.save_exam(:'s1', 'tyt', 'Deneme 1', current_date - 1, '[{"key":"turkce","correct":31,"wrong":3}]', null, null, :'e1');
+select pg_temp.beklenen('düzenleme bölümleri değiştirir', (select count(*) = 1 and max(correct) = 31 from public.exam_sections where exam_id = :'e1'));
+select pg_temp.reddedilir('eksi sayı girilemez', format('select public.save_exam(%L,''tyt'',''X'',current_date,''[{"key":"turkce","correct":-1,"wrong":0}]'')', :'s1'));
+select pg_temp.reddedilir('ileri tarihli deneme girilemez', format('select public.save_exam(%L,''tyt'',''X'',current_date+5,''[{"key":"turkce","correct":1,"wrong":0}]'')', :'s1'));
+select pg_temp.reddedilir('öğrenci konu durumunu değiştiremez', format('insert into public.topic_progress(student_id,topic_key,status) values (%L,''TYT|turkce|Paragraf'',''good'')', :'s1'));
+select pg_temp.login(:'koc1');
+insert into public.topic_progress(student_id, topic_key, status) values (:'s1', 'TYT|turkce|Paragraf', 'good');
+select public.save_exam(:'s1', 'tyt', 'Koç denemesi', current_date, '[{"key":"turkce","correct":20,"wrong":0}]') as e2 \gset
+select pg_temp.login(:'koc2');
+select pg_temp.reddedilir('başka koç deneme giremez', format('select public.save_exam(%L,''tyt'',''X'',current_date,''[{"key":"turkce","correct":1,"wrong":0}]'')', :'s1'));
+select pg_temp.login(:'ogr1');
+select pg_temp.beklenen('öğrenci konu durumunu görür', (select count(*) = 1 from public.topic_progress));
+select pg_temp.reddedilir('öğrenci koçun girdiği denemeyi değiştiremez', format('select public.save_exam(%L,''tyt'',''X'',current_date,''[{"key":"turkce","correct":1,"wrong":0}]'',null,null,%L)', :'s1', :'e2'));
+delete from public.exams;
+select pg_temp.beklenen('öğrenci yalnız kendi girdiğini siler', (select count(*) = 1 and bool_and(id = :'e2') from public.exams));
+
 select pg_temp.login(:'ogr2');
 select pg_temp.beklenen('başka öğrenci hiçbir şey göremez', (select count(*) from public.students) + (select count(*) from public.study_tasks) = 0);
 select pg_temp.reddedilir('başka öğrenci görevi işaretleyemez', format('select public.log_study_task(%L,true)', :'t1'));

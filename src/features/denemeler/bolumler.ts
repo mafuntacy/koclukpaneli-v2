@@ -1,0 +1,129 @@
+import type { DenemeTuru } from "@/lib/net";
+import type { Sinav } from "@/features/ogrenciler/sinavlar";
+
+export type Bolum = { key: string; label: string; total: number; group?: string };
+
+// Bölüm anahtarları kayıtlı sonuçlarda kullanılır, değiştirilmemeli.
+const TYT = [
+  { key: "turkce", label: "Türkçe", total: 40, group: "Türkçe" },
+  { key: "tyt-tarih", label: "Tarih", total: 5, group: "Sosyal Bilimler" },
+  { key: "tyt-cografya", label: "Coğrafya", total: 5, group: "Sosyal Bilimler" },
+  { key: "tyt-felsefe", label: "Felsefe", total: 5, group: "Sosyal Bilimler" },
+  { key: "tyt-din", label: "Din Kültürü", total: 5, group: "Sosyal Bilimler" },
+  { key: "matematik", label: "Matematik", total: 30, group: "Matematik" },
+  { key: "tyt-geometri", label: "Geometri", total: 10, group: "Matematik" },
+  { key: "tyt-fizik", label: "Fizik", total: 7, group: "Fen Bilimleri" },
+  { key: "tyt-kimya", label: "Kimya", total: 7, group: "Fen Bilimleri" },
+  { key: "tyt-biyoloji", label: "Biyoloji", total: 6, group: "Fen Bilimleri" },
+] satisfies Bolum[];
+
+const AYT = [
+  { key: "ayt-edebiyat", label: "Edebiyat", total: 24, group: "Türk Dili ve Edebiyatı–Sosyal Bilimler-1" },
+  { key: "ayt-tarih1", label: "Tarih-1", total: 10, group: "Türk Dili ve Edebiyatı–Sosyal Bilimler-1" },
+  { key: "ayt-cografya1", label: "Coğrafya-1", total: 6, group: "Türk Dili ve Edebiyatı–Sosyal Bilimler-1" },
+  { key: "ayt-tarih2", label: "Tarih-2", total: 11, group: "Sosyal Bilimler-2" },
+  { key: "ayt-cografya2", label: "Coğrafya-2", total: 11, group: "Sosyal Bilimler-2" },
+  { key: "ayt-felsefe", label: "Felsefe Grubu", total: 12, group: "Sosyal Bilimler-2" },
+  { key: "ayt-din", label: "Din Kültürü", total: 6, group: "Sosyal Bilimler-2" },
+  { key: "ayt-matematik", label: "Matematik", total: 30, group: "Matematik Testi" },
+  { key: "ayt-geometri", label: "Geometri", total: 10, group: "Matematik Testi" },
+  { key: "ayt-fizik", label: "Fizik", total: 14, group: "Fen Bilimleri" },
+  { key: "ayt-kimya", label: "Kimya", total: 13, group: "Fen Bilimleri" },
+  { key: "ayt-biyoloji", label: "Biyoloji", total: 13, group: "Fen Bilimleri" },
+] satisfies Bolum[];
+
+const KAZANIM = [
+  { key: "kk-edebiyat", label: "Edebiyat", total: 30 },
+  { key: "kk-matematik", label: "Matematik", total: 30 },
+  { key: "kk-tarih", label: "Tarih", total: 10 },
+  { key: "kk-cografya", label: "Coğrafya", total: 10 },
+  { key: "kk-felsefe", label: "Felsefe", total: 5 },
+  { key: "kk-din", label: "Din Kültürü", total: 5 },
+] satisfies Bolum[];
+
+const YDT: Bolum[] = [
+  { key: "vocab", label: "Kelime Bilgisi", total: 5 },
+  { key: "grammar", label: "Dilbilgisi", total: 10 },
+  { key: "cloze", label: "Cloze Test", total: 5 },
+  { key: "sentence", label: "Cümle Tamamlama", total: 8 },
+  { key: "reading", label: "Okuma Parçaları / Paragraf Soruları", total: 15 },
+  { key: "dialogue", label: "Karşılıklı Konuşma / Diyalog Tamamlama", total: 5 },
+  { key: "restatement", label: "Yakın Anlamlı Cümleyi Bulma", total: 5 },
+  { key: "situation", label: "Verilen Durumda Söylenecek Sözü Bulma", total: 5 },
+  { key: "paragraph", label: "Paragraf Tamamlama", total: 5 },
+  { key: "translation-en-tr", label: "İngilizce - Türkçe Çeviri", total: 6 },
+  { key: "translation-tr-en", label: "Türkçe - İngilizce Çeviri", total: 6 },
+  { key: "irrelevant", label: "Anlam Bütünlüğünü Bozan Cümle", total: 5 },
+];
+const YDS: Bolum[] = [
+  { key: "yds-vocab", label: "Kelime Bilgisi", total: 6 },
+  { key: "yds-grammar", label: "Dil Bilgisi", total: 10 },
+  { key: "yds-cloze", label: "Cloze Test", total: 10 },
+  { key: "yds-sentence", label: "Cümle Tamamlama", total: 10 },
+  { key: "yds-translation", label: "Çeviri", total: 6 },
+  { key: "yds-reading", label: "Okuma Parçaları", total: 20 },
+  { key: "yds-dialogue", label: "Diyalog Tamamlama", total: 5 },
+  { key: "yds-restatement", label: "Anlamca En Yakın Cümle", total: 4 },
+  { key: "yds-paragraph", label: "Paragraf Tamamlama", total: 4 },
+  { key: "yds-irrelevant", label: "Anlamı Bozan Cümle", total: 5 },
+];
+const YOKDIL: Bolum[] = [
+  { key: "yokdil-vocab", label: "Kelime Bilgisi", total: 6 },
+  { key: "yokdil-grammar", label: "Dilbilgisi", total: 14 },
+  { key: "yokdil-cloze", label: "Cloze Test", total: 10 },
+  { key: "yokdil-translation", label: "Çeviri", total: 12 },
+  { key: "yokdil-sentence", label: "Cümle Tamamlama", total: 11 },
+  { key: "yokdil-paragraph", label: "Paragraf Tamamlama", total: 6 },
+  { key: "yokdil-irrelevant", label: "Anlam Bütünlüğünü Bozan Cümle", total: 6 },
+  { key: "yokdil-reading", label: "Okuma Parçaları", total: 15 },
+];
+const LGS: Bolum[] = [
+  { key: "lgs-turkce", label: "Türkçe", total: 20 },
+  { key: "lgs-inkilap", label: "T.C. İnkılap Tarihi", total: 10 },
+  { key: "lgs-din", label: "Din Kültürü", total: 10 },
+  { key: "lgs-ingilizce", label: "İngilizce", total: 10 },
+  { key: "lgs-matematik", label: "Matematik", total: 20 },
+  { key: "lgs-fen", label: "Fen Bilimleri", total: 20 },
+];
+
+const ALAN_GRUPLARI: Partial<Record<Sinav, string[]>> = {
+  EA: ["Matematik Testi", "Türk Dili ve Edebiyatı–Sosyal Bilimler-1"],
+  SAY: ["Matematik Testi", "Fen Bilimleri"],
+  SOZ: ["Türk Dili ve Edebiyatı–Sosyal Bilimler-1", "Sosyal Bilimler-2"],
+};
+
+export const TUR_ADI: Record<DenemeTuru, string> = {
+  tyt: "TYT", ayt: "AYT", ydt: "YDT", yds: "YDS", yokdil: "YÖKDİL", lgs: "LGS",
+  genel: "Genel", kazanim: "Kazanım kavrama", brans: "Branş",
+};
+
+/** Öğrencinin girebileceği deneme türleri; ilki varsayılandır. */
+export function denemeTurleri(sinav: Sinav): DenemeTuru[] {
+  if (sinav === "LGS") return ["lgs"];
+  if (sinav === "YDT") return ["ydt", "tyt"];
+  if (sinav === "YDS") return ["yds", "yokdil", "tyt"];
+  return ["tyt", "ayt", "kazanim", "brans"];
+}
+
+/** Branşta bölümler ders seçenekleridir: sonuç tek bölüme girilir. */
+export function bolumler(tur: DenemeTuru, sinav: Sinav): Bolum[] {
+  switch (tur) {
+    case "tyt": return TYT;
+    case "ayt": return AYT.filter((b) => ALAN_GRUPLARI[sinav]?.includes(b.group));
+    case "ydt": return YDT;
+    case "yds": return YDS;
+    case "yokdil": return YOKDIL;
+    case "lgs": return LGS;
+    case "kazanim": return KAZANIM;
+    case "brans": return [
+      ...TYT.map((b) => ({ ...b, label: `TYT ${b.label}` })),
+      ...bolumler("ayt", sinav).map((b) => ({ ...b, label: `AYT ${b.label}` })),
+    ];
+    case "genel": return [];
+  }
+}
+
+const ESKI: Record<string, string> = { sosyal: "Sosyal Bilimler", fen: "Fen Bilimleri" };
+export function bolumAdi(tur: DenemeTuru, sinav: Sinav, key: string): string {
+  return bolumler(tur, sinav).find((b) => b.key === key)?.label ?? ESKI[key] ?? key;
+}

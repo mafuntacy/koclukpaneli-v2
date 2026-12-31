@@ -1,12 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
+import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
 import { Card, Hata } from "@/components/ui/card";
 import { Field, Input, Select } from "@/components/ui/field";
 import { useOturum } from "@/features/hesap/oturum";
 import { supabase } from "@/lib/supabase";
 import { hataMetni } from "@/lib/utils";
-import { SINAVLAR, SINIFLAR, sinavAdi } from "./sinavlar";
+import { SINAVLAR, SINIFLAR, sinavAdi, sinifAdi } from "./sinavlar";
 
 type Ogrenci = { id: string; full_name: string; exam_type: string; grade: string | null; user_id: string | null };
 type Istek = { user_id: string; full_name: string; exam_type: string; grade: string | null };
@@ -70,7 +71,7 @@ export function KocSayfasi() {
         <ul className="mt-2 divide-y">
           {liste.map((o) => (
             <li key={o.id} className="flex justify-between gap-3 py-3">
-              <div><p className="font-medium">{o.full_name}</p><p className="text-sm text-muted-foreground">{sinavAdi(o.exam_type)}{o.grade && ` · ${sinifAdi(o.grade)}`}</p></div>
+              <div><Link to={`/koc/ogrenci/${o.id}`} className="font-medium text-primary hover:underline">{o.full_name}</Link><p className="text-sm text-muted-foreground">{sinavAdi(o.exam_type)}{o.grade && ` · ${sinifAdi(o.grade)}`}</p></div>
               {!o.user_id && <span className="text-sm text-muted-foreground">Hesabı yok</span>}
             </li>
           ))}
@@ -89,8 +90,6 @@ export function KocSayfasi() {
     </div>
   );
 }
-
-const sinifAdi = (v: string) => SINIFLAR.find((s) => s.value === v)?.label ?? v;
 
 function IstekSatiri({ istek, hesapsizlar, yenile }: { istek: Istek; hesapsizlar: Ogrenci[]; yenile: () => void }) {
   // Aynı adlı hesapsız kayıt varsa onu öner: aynı öğrenci iki kez açılmasın.

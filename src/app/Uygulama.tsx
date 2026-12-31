@@ -9,6 +9,7 @@ import { anaSayfa, OturumProvider, useHesap, useOturum, type Hesap } from "@/fea
 import { YeniSifreSayfasi } from "@/features/hesap/YeniSifreSayfasi";
 import { YoneticiSayfasi } from "@/features/hesap/YoneticiSayfasi";
 import { KocSayfasi } from "@/features/ogrenciler/KocSayfasi";
+import { OgrenciDetaySayfasi } from "@/features/ogrenciler/OgrenciDetaySayfasi";
 import { OgrenciSayfasi } from "@/features/ogrenciler/OgrenciSayfasi";
 import { supabase, supabaseHazir } from "@/lib/supabase";
 import { hataMetni } from "@/lib/utils";
@@ -61,6 +62,7 @@ export function Uygulama() {
               <Route index element={<AnaYonlendirme />} />
               <Route path="/baslangic" element={<BaslangicSayfasi />} />
               <Route path="/koc" element={<Yalniz izin={(h) => h.koc?.status === "approved"}><KocSayfasi /></Yalniz>} />
+              <Route path="/koc/ogrenci/:id" element={<Yalniz izin={(h) => h.koc?.status === "approved"}><OgrenciDetaySayfasi /></Yalniz>} />
               <Route path="/ogrenci" element={<Yalniz izin={(h) => Boolean(h.ogrenci)}><OgrenciSayfasi /></Yalniz>} />
               <Route path="/yonetici" element={<Yalniz izin={(h) => h.yonetici}><YoneticiSayfasi /></Yalniz>} />
               <Route path="*" element={<Card title="Sayfa bulunamadı"><Link to="/" className="text-primary underline">Ana sayfaya dön</Link></Card>} />
