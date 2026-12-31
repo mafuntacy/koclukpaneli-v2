@@ -7,13 +7,17 @@ create table eski.student_links (student_user_id uuid primary key, full_name tex
 create table eski.student_exam_submissions (id uuid, imported boolean);
 create table eski.task_logs (student_user_id uuid, teacher_user_id uuid, plan_id text, task_id text, completed boolean, solved int, minutes int, updated_at timestamptz default now());
 create table eski.homework (id uuid primary key default gen_random_uuid(), teacher_user_id uuid, student_user_id uuid, subject text, topic text, target_count int, due_date date, note text, solved int, minutes int, submitted_at timestamptz, created_at timestamptz default now(), attempts int default 0);
-insert into auth.users (id) values ('00000000-0000-0000-0000-00000000000a'), ('00000000-0000-0000-0000-0000000000b1'), ('00000000-0000-0000-0000-0000000000b2'), ('00000000-0000-0000-0000-0000000000b3');
+insert into auth.users (id) values ('00000000-0000-0000-0000-00000000000a'), ('00000000-0000-0000-0000-0000000000b1'), ('00000000-0000-0000-0000-0000000000b2'), ('00000000-0000-0000-0000-0000000000b3'), ('00000000-0000-0000-0000-0000000000c1'), ('00000000-0000-0000-0000-0000000000c2');
+update auth.users set last_sign_in_at = '2026-12-01' where id = '00000000-0000-0000-0000-0000000000b1';
+update auth.users set email = 'ayni@example.com' where id = '00000000-0000-0000-0000-0000000000c2';
+insert into auth.identities (id, provider_id, user_id, provider) values (gen_random_uuid(), 'x', '00000000-0000-0000-0000-0000000000c2', 'google'), (gen_random_uuid(), 'y', '00000000-0000-0000-0000-0000000000b1', 'google');
 insert into eski.teacher_profiles values ('00000000-0000-0000-0000-00000000000a', 'Örnek Koç', 'approved');
 insert into eski.user_roles values ('00000000-0000-0000-0000-00000000000a', 'admin');
 insert into eski.student_links values
  ('00000000-0000-0000-0000-0000000000b1', 'Öğrenci Bir', 'EA', '11', '00000000-0000-0000-0000-00000000000a', 's1', 'linked'),
  ('00000000-0000-0000-0000-0000000000b2', 'Öğrenci Kayıp', 'YDT', '12', '00000000-0000-0000-0000-00000000000a', 's9', 'linked'),
  ('00000000-0000-0000-0000-0000000000b3', 'Öğrenci Bekleyen', 'LGS', '8', '00000000-0000-0000-0000-00000000000a', null, 'pending');
+insert into eski.student_links values ('00000000-0000-0000-0000-0000000000c1', 'Öğrenci Bir', 'EA', '11', '00000000-0000-0000-0000-00000000000a', 's1', 'linked', now() + interval '1 day');
 insert into eski.tracker_state values ('00000000-0000-0000-0000-00000000000a', '{
  "topics":[{"id":"modals-ab12","title":"Modals","group":"Yapılar","kind":"grammar","exam":"YDT"},
            {"id":"ozel-konu-x1y2","title":"Özel Konu","group":"Diğer","kind":"grammar","exam":"YDT","custom":true}],
@@ -38,4 +42,5 @@ insert into eski.tracker_state values ('00000000-0000-0000-0000-00000000000a', '
   {"id":"s3","name":"Öğrenci Üç","examType":"LGS","grade":"8","createdAt":"2026-09-01T10:00:00Z","progress":{},"exams":[{"id":"l1","name":"LGS","date":"2026-10-01","correct":15,"wrong":3,"blank":2,"total":20}]}]}');
 insert into eski.task_logs values ('00000000-0000-0000-0000-0000000000b1', '00000000-0000-0000-0000-00000000000a', 'p1', 'g1', true, 12, 25);
 insert into eski.homework (teacher_user_id, student_user_id, subject, topic, target_count, due_date) values ('00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000000b1', 'Mat', 'Kümeler', 0, '2026-10-10');
+insert into eski.homework (teacher_user_id, student_user_id, subject, topic, due_date) values ('00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000000c1', 'Mat', 'İkinci hesap', '2026-10-11');
 insert into eski.student_exam_submissions values (gen_random_uuid(), true);

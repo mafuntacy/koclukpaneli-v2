@@ -52,11 +52,16 @@ from eski.student_links l join public.coaches c on c.user_id = l.teacher_user_id
 where l.status = 'linked' and l.student_record_id is not null
   and not exists (select 1 from og where og.coach_id = l.teacher_user_id and og.legacy_id = l.student_record_id);
 
+-- Aynı kayda birden çok hesap bağlıysa en son giriş yapılan hesap kalır; hepsinin ödev ve görev kayıtları öğrencide toplanır.
+create temp table bag as
+select l.teacher_user_id as coach_id, l.student_record_id as legacy_id, l.student_user_id as user_id
+from eski.student_links l where l.status = 'linked' and l.student_record_id is not null;
+
 create temp table hesap as
 select distinct on (l.teacher_user_id, l.student_record_id) l.teacher_user_id as coach_id, l.student_record_id as legacy_id, l.student_user_id as user_id
 from eski.student_links l join auth.users u on u.id = l.student_user_id
 where l.status = 'linked' and l.student_record_id is not null
-order by l.teacher_user_id, l.student_record_id, l.created_at desc;
+order by l.teacher_user_id, l.student_record_id, u.last_sign_in_at desc nulls last, l.created_at desc;
 
 insert into public.students (id, coach_id, user_id, legacy_id, full_name, exam_type, grade, subject, level,
   target_net, tyt_target_net, ayt_target_net, topic_target, target_university, target_department, target_score, target_rank, created_at)
@@ -180,6 +185,11 @@ select id, student_id, legacy_id, coalesce(pg_temp.metin(j->>'title'), case j->>
   coalesce(pg_temp.zaman(j->>'createdAt'), bas::timestamptz)
 from prog;
 
+create temp table gunluk as
+select distinct on (b.coach_id, b.legacy_id, l.plan_id, l.task_id) b.coach_id, b.legacy_id, l.plan_id, l.task_id, l.completed, l.solved, l.minutes, l.updated_at
+from eski.task_logs l join bag b on b.user_id = l.student_user_id
+order by b.coach_id, b.legacy_id, l.plan_id, l.task_id, l.completed desc, l.updated_at desc;
+
 insert into public.study_tasks (plan_id, legacy_id, task_date, subject, topic, topic_minutes, question_minutes, question_count, review_minutes, note, completed, solved, minutes, updated_at)
 select prog.id,
   coalesce(pg_temp.metin(t->>'id'), 'sira') || case when row_number() over (partition by prog.id, coalesce(pg_temp.metin(t->>'id'), 'sira') order by n) > 1 then '#' || n else '' end,
@@ -190,21 +200,21 @@ select prog.id,
   coalesce(t->>'completed' = 'true', false) or coalesce(l.completed, false),
   least(greatest(l.solved, 0), 5000), least(greatest(l.minutes, 0), 10000), coalesce(l.updated_at, now())
 from prog cross join lateral jsonb_array_elements(pg_temp.dizi(prog.j->'tasks')) with ordinality as x(t, n)
-left join hesap h on h.coach_id = prog.coach_id and h.legacy_id = prog.og_legacy
-left join eski.task_logs l on l.student_user_id = h.user_id and l.plan_id = prog.legacy_id and l.task_id = t->>'id'
+left join gunluk l on l.coach_id = prog.coach_id and l.legacy_id = prog.og_legacy and l.plan_id = prog.legacy_id and l.task_id = t->>'id'
 where jsonb_typeof(t) = 'object';
 
 insert into public.homework (id, student_id, subject, topic, target_count, due_date, note, solved, minutes, attempts, submitted_at, created_at)
 select w.id, s.id, w.subject, w.topic, nullif(greatest(w.target_count, 0), 0), w.due_date, w.note,
   least(greatest(w.solved, 0), 5000), least(greatest(w.minutes, 0), 10000), w.attempts, w.submitted_at, w.created_at
-from eski.homework w join public.students s on s.user_id = w.student_user_id;
+from eski.homework w join bag b on b.user_id = w.student_user_id
+join public.students s on s.coach_id = b.coach_id and s.legacy_id = b.legacy_id;
 
 -- Kontrol: yalnızca sayılar --------------------------------------------------
 insert into kontrol (ad, eski, yeni, aciklama)
-select 'Koç', (select count(*) from eski.teacher_profiles), (select count(*) from public.coaches), ''
+select 'Koç', (select count(*) from eski.teacher_profiles), (select count(*) from public.coaches), 'fark: giriş hesabı silinmiş koç'
 union all select 'Yönetici', (select count(*) from eski.user_roles where role::text = 'admin'), (select count(*) from public.user_roles), ''
 union all select 'Öğrenci', (select sum(jsonb_array_length(pg_temp.dizi(data->'students'))) from eski.tracker_state), (select count(*) from public.students), 'yeni fazlaysa: listede olmayan bağlı öğrenci'
-union all select 'Hesabı bağlı öğrenci', (select count(*) from eski.student_links where status = 'linked'), (select count(*) from public.students where user_id is not null), ''
+union all select 'Hesabı bağlı öğrenci', (select count(*) from eski.student_links where status = 'linked'), (select count(*) from public.students where user_id is not null), 'fark: aynı öğrenciye bağlı fazladan hesap ya da silinmiş hesap'
 union all select 'Bekleyen istek', (select count(*) from eski.student_links where status = 'pending'), (select count(*) from public.student_requests), ''
 union all select 'Deneme', (select count(*) from den), (select count(*) from public.exams), ''
 union all select 'Aktarılmamış öğrenci denemesi', (select count(*) from eski.student_exam_submissions where not imported), 0, 'eski sitede de koç listesine girmemiş'

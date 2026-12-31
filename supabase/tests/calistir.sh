@@ -38,6 +38,8 @@ kok=$PWD; cd "$d"
 run -d tasima -f "$kok/scripts/tasima/disa.sql"
 run -c 'create database hedef'
 cd "$kok"; kur hedef; cd "$d"
+run -d hedef -c "insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000000ff', 'Ayni@example.com')"
 run -d hedef -f "$kok/scripts/tasima/yukle.sql"
 if run -d hedef -f "$kok/scripts/tasima/yukle.sql" 2>/dev/null; then echo "BAŞARISIZ: ikinci yükleme durmadı"; exit 1; fi
+[ "$(run -d hedef -At -c "select (select count(*) from auth.users) || '/' || (select count(*) from auth.identities)")" = "6/1" ] || { echo "BAŞARISIZ: çakışan hesap"; exit 1; }
 echo "YÜKLEME TESTİ GEÇTİ"

@@ -23,7 +23,8 @@ begin
     ('takvim', exists (select 1 from public.exam_schedule where marked_solved)),
     ('veli', exists (select 1 from public.parent_links where token = '11111111-2222-3333-4444-555555555555')),
     ('hedef net', exists (select 1 from public.students where target_net = 70.5)),
-    ('ödev', (select count(*) = 1 from public.homework where target_count is null))
+    ('ödev', (select count(*) = 2 from public.homework where target_count is null)),
+    ('son giriş yapılan hesap kaldı', exists (select 1 from public.students where legacy_id = 's1' and user_id = '00000000-0000-0000-0000-0000000000b1'))
   ) v(ad, ok) where ok is not true;
   if hata is not null then raise exception 'BAŞARISIZ: %', hata; end if;
 end $$;

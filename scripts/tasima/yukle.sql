@@ -1,5 +1,6 @@
 -- disa.sql dosyalarını yeni Supabase veritabanına TEK işlemde yükler: hata olursa hiçbir şey yazılmaz.
--- Hedefte öğrenci ya da aynı e-postayla başka bir hesap varsa durur, hiçbir kaydı silmez veya değiştirmez.
+-- Hedefte öğrenci varsa durur; hiçbir kaydı silmez veya değiştirmez. Aynı e-posta hedefte zaten varsa eski hesap atlanır
+-- (hedefteki kalır). Atlanan hesabın öğrenci, koç ya da yönetici kaydı varsa yükleme hata verip tümüyle geri alınır.
 \set ON_ERROR_STOP on
 begin;
 create temp table y_users (id uuid, instance_id uuid, aud text, role text, email text, encrypted_password text, email_confirmed_at timestamptz,
@@ -7,15 +8,17 @@ create temp table y_users (id uuid, instance_id uuid, aud text, role text, email
 \copy y_users from 'tasima_users.csv' csv
 do $$ begin
   if exists (select 1 from public.students) then raise exception 'Hedefte öğrenci kaydı var, yükleme durduruldu.'; end if;
-  if exists (select 1 from auth.users u join y_users y on lower(u.email) = lower(y.email) or u.id = y.id) then
-    raise exception 'Hedefte aynı e-postayla açılmış hesap var, yükleme durduruldu.'; end if;
 end $$;
+delete from y_users y using auth.users u where lower(u.email) = lower(y.email);
+create temp table y_identities (id uuid, provider_id text, user_id uuid, identity_data jsonb, provider text, last_sign_in_at timestamptz, created_at timestamptz, updated_at timestamptz) on commit drop;
+\copy y_identities from 'tasima_identities.csv' csv
 -- Belirteç sütunları boş metin olmalı; null kalırsa Supabase girişi hata verir.
 insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, last_sign_in_at, raw_app_meta_data, raw_user_meta_data,
   created_at, updated_at, phone, phone_confirmed_at, confirmation_token, recovery_token, email_change, email_change_token_new)
 select id, coalesce(instance_id, '00000000-0000-0000-0000-000000000000'), coalesce(aud, 'authenticated'), coalesce(role, 'authenticated'), email, encrypted_password,
   email_confirmed_at, last_sign_in_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at, phone, phone_confirmed_at, '', '', '', '' from y_users;
-\copy auth.identities (id, provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at) from 'tasima_identities.csv' csv
+insert into auth.identities (id, provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+select id, provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at from y_identities where user_id in (select id from y_users);
 \copy public.user_roles from 'tasima_user_roles.csv' csv
 \copy public.coaches from 'tasima_coaches.csv' csv
 \copy public.students from 'tasima_students.csv' csv
