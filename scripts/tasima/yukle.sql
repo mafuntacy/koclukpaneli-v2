@@ -1,5 +1,5 @@
 -- disa.sql dosyalarını yeni Supabase veritabanına TEK işlemde yükler: hata olursa hiçbir şey yazılmaz.
--- Hedefte öğrenci varsa durur; hiçbir kaydı silmez veya değiştirmez. Aynı e-posta hedefte zaten varsa eski hesap atlanır
+-- Hedefte daha önce taşınmış öğrenci varsa durur; elle eklenen öğrenciler kalır, hiçbir kayıt silinmez veya değiştirilmez. Aynı e-posta hedefte zaten varsa eski hesap atlanır
 -- (hedefteki kalır). Atlanan hesabın öğrenci, koç ya da yönetici kaydı varsa yükleme hata verip tümüyle geri alınır.
 \set ON_ERROR_STOP on
 begin;
@@ -7,7 +7,7 @@ create temp table y_users (id uuid, instance_id uuid, aud text, role text, email
   last_sign_in_at timestamptz, raw_app_meta_data jsonb, raw_user_meta_data jsonb, created_at timestamptz, updated_at timestamptz, phone text, phone_confirmed_at timestamptz) on commit drop;
 \copy y_users from 'tasima_users.csv' csv
 do $$ begin
-  if exists (select 1 from public.students) then raise exception 'Hedefte öğrenci kaydı var, yükleme durduruldu.'; end if;
+  if exists (select 1 from public.students where legacy_id is not null) then raise exception 'Hedefte daha önce taşınmış öğrenci var, yükleme durduruldu.'; end if;
 end $$;
 delete from y_users y using auth.users u where lower(u.email) = lower(y.email);
 create temp table y_identities (id uuid, provider_id text, user_id uuid, identity_data jsonb, provider text, last_sign_in_at timestamptz, created_at timestamptz, updated_at timestamptz) on commit drop;

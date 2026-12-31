@@ -38,8 +38,9 @@ kok=$PWD; cd "$d"
 run -d tasima -f "$kok/scripts/tasima/disa.sql"
 run -c 'create database hedef'
 cd "$kok"; kur hedef; cd "$d"
-run -d hedef -c "insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000000ff', 'Ayni@example.com')"
+run -d hedef -c "insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000000ff', 'Ayni@example.com'); insert into public.coaches (user_id, display_name) values ('00000000-0000-0000-0000-0000000000ff', 'Yeni Koç'); insert into public.students (coach_id, full_name, exam_type) values ('00000000-0000-0000-0000-0000000000ff', 'Elle Eklenen', 'YDT')"
 run -d hedef -f "$kok/scripts/tasima/yukle.sql"
 if run -d hedef -f "$kok/scripts/tasima/yukle.sql" 2>/dev/null; then echo "BAŞARISIZ: ikinci yükleme durmadı"; exit 1; fi
 [ "$(run -d hedef -At -c "select (select count(*) from auth.users) || '/' || (select count(*) from auth.identities)")" = "6/1" ] || { echo "BAŞARISIZ: çakışan hesap"; exit 1; }
+[ "$(run -d hedef -At -c "select count(*) from public.students where legacy_id is null and full_name = 'Elle Eklenen'")" = "1" ] || { echo "BAŞARISIZ: elle eklenen öğrenci"; exit 1; }
 echo "YÜKLEME TESTİ GEÇTİ"
