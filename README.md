@@ -30,3 +30,8 @@
 ## Öğrenci verisi
 
 Veri dışa aktarımları ve yedekler depoya konmaz (`.gitignore` engeller).
+
+## Yayın
+
+`main` dalına giren her değişiklik Cloudflare'de kendiliğinden yayınlanır (`wrangler.jsonc`).
+Bağlantı değerleri `.env.production` içindedir; ikisi de herkese açık değerlerdir.
