@@ -2,11 +2,12 @@ export type DenemeTuru = "tyt" | "ayt" | "ydt" | "yds" | "yokdil" | "lgs" | "gen
 export type Sonuc = { correct: number; wrong: number };
 
 /**
- * Eski sitedeki kural korunuyor: YDS ve YÖKDİL'de yanlış doğruyu götürmez,
- * diğer bütün türlerde 4 yanlış 1 doğruyu götürür.
+ * YDS ve YÖKDİL'de yanlış doğruyu götürmez. LGS'de 3, diğer türlerde 4 yanlış 1 doğruyu götürür.
+ * Eski site LGS'de de 4 sayıyordu; aktarılan LGS netleri bu yüzden eskisinden farklı görünür.
  */
 export function netHesapla(tur: DenemeTuru, { correct, wrong }: Sonuc): number {
-  return tur === "yds" || tur === "yokdil" ? correct : correct - wrong / 4;
+  if (tur === "yds" || tur === "yokdil") return correct;
+  return correct - wrong / (tur === "lgs" ? 3 : 4);
 }
 
 export function toplamNet(tur: DenemeTuru, bolumler: Sonuc[]): number {
