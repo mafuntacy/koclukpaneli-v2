@@ -22,7 +22,7 @@ const SPAM = "Birkaç dakika içinde gelmezse spam klasörüne bak.";
 
 /** Supabase'in İngilizce giriş hatalarının karşılıkları. */
 function girisHatasi(m: string): string {
-  if (m === "Invalid login credentials") return "E-posta ya da şifre hatalı.";
+  if (m === "Invalid login credentials") return "E-posta ya da şifre hatalı. Eski sitede Google ile giriyorduysan şifren yoktur, \"Google ile devam et\" düğmesine bas.";
   if (m === "Email not confirmed") return "Önce e-postana gelen onay bağlantısına tıkla.";
   if (m === "User already registered") return "Bu adresle bir hesap var. Giriş yap ya da şifreni yenile.";
   if (m.startsWith("Error sending")) return "E-posta gönderilemedi. Biraz sonra tekrar dene.";
