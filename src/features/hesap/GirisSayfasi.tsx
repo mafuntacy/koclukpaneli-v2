@@ -11,6 +11,18 @@ import { useOturum } from "./oturum";
 type Mod = "giris" | "kayit" | "sifre";
 const BASLIK: Record<Mod, string> = { giris: "Giriş yap", kayit: "Hesap oluştur", sifre: "Şifremi unuttum" };
 
+const SPAM = "Birkaç dakika içinde gelmezse spam klasörüne bak.";
+
+/** Supabase'in İngilizce giriş hatalarının karşılıkları. */
+function girisHatasi(m: string): string {
+  if (m === "Invalid login credentials") return "E-posta ya da şifre hatalı.";
+  if (m === "Email not confirmed") return "Önce e-postana gelen onay bağlantısına tıkla.";
+  if (m === "User already registered") return "Bu adresle bir hesap var. Giriş yap ya da şifreni yenile.";
+  if (m.startsWith("Error sending")) return "E-posta gönderilemedi. Biraz sonra tekrar dene.";
+  if (/rate limit|only request this after/i.test(m)) return "Çok sık denendi. Biraz bekleyip tekrar dene.";
+  return m;
+}
+
 export function GirisSayfasi() {
   const { session } = useOturum();
   const [mod, setMod] = useState<Mod>("giris");
@@ -38,15 +50,14 @@ export function GirisSayfasi() {
       } else if (mod === "kayit") {
         const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin } });
         if (error) throw error;
-        if (!data.session) setBilgi("Hesabını onaylamak için e-postana gelen bağlantıya tıkla.");
+        if (!data.session) setBilgi(`Hesabını onaylamak için e-postana gelen bağlantıya tıkla. ${SPAM}`);
       } else {
         const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/yeni-sifre` });
         if (error) throw error;
-        setBilgi("Bu adresle bir hesap varsa şifre yenileme bağlantısı gönderildi.");
+        setBilgi(`Bu adresle bir hesap varsa şifre yenileme bağlantısı gönderildi. ${SPAM}`);
       }
     } catch (err) {
-      const m = hataMetni(err);
-      setHata(m === "Invalid login credentials" ? "E-posta ya da şifre hatalı." : m);
+      setHata(girisHatasi(hataMetni(err)));
     } finally {
       setBekliyor(false);
     }
