@@ -366,5 +366,13 @@ begin
   where id = _id;
 end $$;
 
-revoke execute on all functions in schema public from public, anon;
-grant execute on all functions in schema public to authenticated, service_role;
+-- Yalnızca bu dosyadaki fonksiyonlar: Supabase'in hazır fonksiyonlarına izin açılmaz.
+do $$
+declare f text;
+begin
+  foreach f in array array['is_admin', 'is_approved_coach', 'can_manage_student', 'is_own_student',
+    'set_coach_status', 'approve_student_request', 'log_study_task', 'submit_homework'] loop
+    execute format('revoke execute on function public.%I from public, anon', f);
+    execute format('grant execute on function public.%I to authenticated, service_role', f);
+  end loop;
+end $$;
