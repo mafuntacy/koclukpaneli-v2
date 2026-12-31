@@ -83,7 +83,7 @@ export function TopluDeneme({ ogrenciler, bitti }: { ogrenciler: OgrenciKaydi[];
                 <tr className="bg-muted text-left align-bottom text-xs">
                   <th className="sticky left-0 z-10 bg-muted p-2 font-semibold">Öğrenci</th>
                   {sutunlar.map((b) => <th key={b.key} className="max-w-28 p-2 text-center font-semibold">{b.label} <span className="font-normal text-muted-foreground">({b.total})</span></th>)}
-                  <th className="p-2 text-right font-semibold">Net</th>
+                  <th className="bg-muted p-2 text-right font-semibold sm:sticky sm:right-0">Net</th>
                 </tr>
               </thead>
               <tbody className="divide-y">
@@ -93,7 +93,7 @@ export function TopluDeneme({ ogrenciler, bitti }: { ogrenciler: OgrenciKaydi[];
                     <tr key={o.id}>
                       <th scope="row" className="sticky left-0 z-10 max-w-32 bg-card p-2 text-left font-semibold sm:max-w-none">{o.full_name}</th>
                       {sutunlar.map((b) => <td key={b.key} className="p-1.5"><div className="flex justify-center gap-1">{kutu(o, b, "d")}{kutu(o, b, "y")}</div></td>)}
-                      <td className="p-2 text-right font-bold tabular-nums">{s.length ? netYaz(toplamNet(tur, s)) : ""}</td>
+                      <td className="bg-card p-2 text-right font-bold tabular-nums sm:sticky sm:right-0">{s.length ? netYaz(toplamNet(tur, s)) : ""}</td>
                     </tr>
                   );
                 })}

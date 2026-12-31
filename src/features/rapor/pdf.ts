@@ -55,7 +55,7 @@ function tablo(doc: jsPDF, y: number, ad: string, basliklar: string[], satirlar:
   yaz(doc, ad, KENAR, y, 11.5, KOYU, true);
   autoTable(doc, {
     startY: y + 2.5, margin: { left: KENAR, right: KENAR, top: 16, bottom: 16 }, theme: "striped",
-    styles: { font: "Noto", fontSize: 8.5, cellPadding: 1.8, textColor: [35, 50, 55] }, headStyles: { fillColor: ANA, fontStyle: "bold" }, alternateRowStyles: { fillColor: [245, 248, 247] },
+    styles: { font: "Noto", fontSize: 8.5, cellPadding: 1.8, textColor: [35, 50, 55] }, headStyles: { fillColor: ANA, textColor: 255, fontStyle: "bold" }, alternateRowStyles: { fillColor: [245, 248, 247] },
     head: [basliklar], body: satirlar.map((s) => s.map((h) => temiz(String(h)))), rowPageBreak: "avoid", ...ek,
   });
   return sonY(doc) + 9;
@@ -141,7 +141,7 @@ export async function programPdf(ogrenci: Pick<Ogrenci, "full_name">, plan: Plan
   autoTable(doc, {
     startY: y, margin: { left: KENAR, right: KENAR, top: 16, bottom: 16 }, theme: "grid", rowPageBreak: "avoid",
     styles: { font: "Noto", fontSize: 9, cellPadding: 2, textColor: [35, 50, 55], lineColor: [215, 224, 223] },
-    head: [["", "Görev", "Süre ve soru", "Çözdüğüm"]], headStyles: { fillColor: ANA, fontStyle: "bold" }, columnStyles: { 0: { cellWidth: 9 }, 2: { cellWidth: 48 }, 3: { cellWidth: 24 } },
+    head: [["", "Görev", "Süre ve soru", "Çözdüğüm"]], headStyles: { fillColor: ANA, textColor: 255, fontStyle: "bold" }, columnStyles: { 0: { cellWidth: 9 }, 2: { cellWidth: 48 }, 3: { cellWidth: 24 } },
     body: [...new Set(gorevler.map((g) => g.task_date))].flatMap((gun) => [
       [{ content: temiz(gunYaz(gun)), colSpan: 4, styles: { fontStyle: "bold" as const, fillColor: [230, 240, 238] as [number, number, number] } }],
       ...gorevler.filter((g) => g.task_date === gun).map((g) => ["", temiz(`${g.subject}: ${g.topic}${g.note ? `\nNot: ${g.note}` : ""}`.replace(/\n/g, " ")), temiz(gorevOzeti(g).replace(/ · /g, ", ")), g.solved ? String(g.solved) : ""]),

@@ -37,8 +37,8 @@ export const aralikKaydir = (a: Aralik, yon: 1 | -1) => aralikBul(a.tur, yon ===
 export const ilkAralik = () => aralikBul("hafta", gunEkle(bugun(), -2));
 
 export function raporOzeti(r: Rapor, a: Pick<Aralik, "bas" | "son">, gun = bugun()) {
-  // Günü gelmemiş görev uyum oranını düşürmez.
-  const gelen = r.gorevler.filter((g) => g.completed || g.task_date <= gun);
+  // Günü henüz bitmemiş görev uyum oranını düşürmez.
+  const gelen = r.gorevler.filter((g) => g.completed || g.task_date < gun);
   const teslim = r.odevler.filter((o) => o.submitted_at);
   const topla = (alan: "solved" | "minutes") => r.gorevler.reduce((t, g) => t + (g[alan] ?? 0), 0) + teslim.reduce((t, o) => t + (o[alan] ?? 0), 0);
   const biten = r.gorevler.filter((g) => g.completed).length;
