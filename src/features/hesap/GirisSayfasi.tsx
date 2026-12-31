@@ -1,9 +1,10 @@
+import { useQuery } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { Navigate } from "react-router";
 import { Button } from "@/components/ui/button";
 import { Card, Hata } from "@/components/ui/card";
 import { Field, Input } from "@/components/ui/field";
-import { supabase } from "@/lib/supabase";
+import { googleAcik, supabase } from "@/lib/supabase";
 import { hataMetni } from "@/lib/utils";
 import { useOturum } from "./oturum";
 
@@ -16,6 +17,9 @@ export function GirisSayfasi() {
   const [bekliyor, setBekliyor] = useState(false);
   const [hata, setHata] = useState("");
   const [bilgi, setBilgi] = useState("");
+
+  // Düğme, Google girişi Supabase'de açılınca kendiliğinden görünür.
+  const google = useQuery({ queryKey: ["google-acik"], queryFn: googleAcik, staleTime: Infinity });
 
   if (session) return <Navigate to="/" replace />;
 
@@ -48,6 +52,15 @@ export function GirisSayfasi() {
     }
   }
 
+  async function googleIleGir() {
+    setHata("");
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: window.location.origin, queryParams: { prompt: "select_account" } },
+    });
+    if (error) setHata(hataMetni(error));
+  }
+
   function gec(yeni: Mod) {
     setMod(yeni);
     setHata("");
@@ -58,6 +71,12 @@ export function GirisSayfasi() {
     <main className="mx-auto grid min-h-screen max-w-sm content-center gap-6 p-4">
       <h1 className="text-center text-2xl font-bold">Koçluk Paneli</h1>
       <Card title={BASLIK[mod]}>
+        {google.data && mod !== "sifre" && (
+          <div className="mb-4 grid gap-4">
+            <Button type="button" variant="outline" onClick={googleIleGir}>Google ile devam et</Button>
+            <p className="text-center text-xs text-muted-foreground">ya da e-posta ile</p>
+          </div>
+        )}
         <form onSubmit={gonder} className="grid gap-4">
           <Field label="E-posta"><Input name="email" type="email" autoComplete="email" required /></Field>
           {mod !== "sifre" && (
