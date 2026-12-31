@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BookA, Check, Layers, Plus, Search, Trash2, X } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { BookA, Check, Languages, Layers, Plus, Search, Trash2, X } from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Bos, Card, Etiket, Hata, Ilerleme, Sayi, Yukleniyor } from "@/components/ui/card";
 import { Field, Input, Textarea } from "@/components/ui/field";
@@ -8,7 +8,7 @@ import type { Ogrenci } from "@/features/ogrenciler/sinavlar";
 import { supabase } from "@/lib/supabase";
 import { bugun, gunAyYaz } from "@/lib/tarih";
 import { hataMetni } from "@/lib/utils";
-import { kelimeleriAyikla, tekrarZamani, type Kelime } from "./kelime";
+import { cevir, kelimeleriAyikla, tekrarZamani, type Kelime } from "./kelime";
 
 const EN_FAZLA = 50;
 
@@ -120,48 +120,106 @@ function Calisma({ bekleyen, bos, yenile }: { bekleyen: Kelime[]; bos: boolean; 
   );
 }
 
+type Satir = { word: string; meaning: string };
+const TURENG = (k: string) => `https://tureng.com/tr/turkce-ingilizce/${encodeURIComponent(k)}`;
+
 function KelimeEkle({ ogrenci, mevcut, yenile }: { ogrenci: Ogrenci; mevcut: Kelime[]; yenile: () => Promise<unknown> }) {
   const [toplu, setToplu] = useState(false);
-  const [metin, setMetin] = useState("");
   const [bilgi, setBilgi] = useState("");
-  const varolan = new Set(mevcut.map((k) => k.word.trim().toLowerCase()));
-  const yeniler = kelimeleriAyikla(metin).filter((k) => !varolan.has(k.word.toLowerCase()));
   const ekle = useMutation({
-    mutationFn: async (kelimeler: { word: string; meaning: string }[]) => {
-      const { error } = await supabase.from("vocabulary").insert(kelimeler.map((k) => ({ ...k, student_id: ogrenci.id })));
+    mutationFn: async (kelimeler: Satir[]) => {
+      const { error } = await supabase.from("vocabulary").insert(kelimeler.map((k) => ({ word: k.word.trim(), meaning: k.meaning.trim(), student_id: ogrenci.id })));
       if (error) throw error.code === "23505" ? new Error("Bu kelime listende zaten var.") : error;
       return kelimeler.length;
     },
-    onSuccess: async (n) => { setBilgi(`${n} kelime eklendi.`); setMetin(""); await yenile(); },
+    onSuccess: async (n) => { setBilgi(`${n} kelime eklendi.`); await yenile(); },
   });
-  function tekEkle(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const form = e.currentTarget, f = new FormData(form);
-    ekle.mutate([{ word: String(f.get("kelime")).trim(), meaning: String(f.get("anlam")).trim() }], {
-      onSuccess: () => { form.reset(); form.querySelector<HTMLInputElement>("[name=kelime]")?.focus(); },
-    });
-  }
+  const kaydet = (k: Satir[], bitti: () => void) => ekle.mutate(k, { onSuccess: bitti });
   return (
-    <Card title="Kelime ekle" icon={Plus} action={<Button size="sm" variant="outline" onClick={() => { setToplu(!toplu); setBilgi(""); ekle.reset(); }}>{toplu ? "Tek tek ekle" : "Toplu ekle"}</Button>}>
-      {!toplu ? (
-        <form onSubmit={tekEkle} className="grid items-end gap-3 sm:grid-cols-[1fr_1fr_auto]">
-          <Field label="Kelime"><Input name="kelime" required maxLength={100} lang="en" autoCapitalize="none" autoComplete="off" /></Field>
-          <Field label="Anlamı"><Input name="anlam" required maxLength={200} autoComplete="off" /></Field>
-          <Button type="submit" className="h-11" disabled={ekle.isPending}>Ekle</Button>
-        </form>
-      ) : (
-        <div className="grid gap-3">
-          <Field label={`Her satıra bir kelime yaz (en fazla ${EN_FAZLA})`}>
-            <Textarea value={metin} onChange={(e) => setMetin(e.target.value)} placeholder={"abandon - terk etmek\nkeen - istekli"} />
-          </Field>
-          <div className="flex items-center gap-3">
-            <Button disabled={!yeniler.length || yeniler.length > EN_FAZLA || ekle.isPending} onClick={() => ekle.mutate(yeniler)}>{yeniler.length} kelimeyi ekle</Button>
-            {yeniler.length > EN_FAZLA && <Etiket renk="kotu">En fazla {EN_FAZLA}</Etiket>}
-          </div>
-        </div>
-      )}
+    <Card title="Kelime ekle" icon={Plus} alt="Türkçesini sözlükten biz buluruz, istersen değiştir" action={<Button size="sm" variant="outline" onClick={() => { setToplu(!toplu); setBilgi(""); ekle.reset(); }}>{toplu ? "Tek tek ekle" : "Toplu ekle"}</Button>}>
+      {toplu ? <TopluEkle mevcut={mevcut} bekliyor={ekle.isPending} kaydet={kaydet} /> : <TekEkle bekliyor={ekle.isPending} kaydet={kaydet} />}
       {ekle.error && <Hata>{hataMetni(ekle.error)}</Hata>}
       {bilgi && !ekle.error && <p role="status" className="mt-3 text-sm font-medium text-success">{bilgi}</p>}
     </Card>
+  );
+}
+
+type EkleProps = { bekliyor: boolean; kaydet: (k: Satir[], bitti: () => void) => void };
+
+function TekEkle({ bekliyor, kaydet }: EkleProps) {
+  const [kelime, setKelime] = useState("");
+  const [anlam, setAnlam] = useState("");
+  // Öğrencinin kendi yazdığı anlamın üstüne sözlük karşılığı yazılmaz.
+  const [elle, setElle] = useState(false);
+  const [durum, setDurum] = useState<"" | "bulundu" | "yok">("");
+  const kutu = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (elle) return;
+    if (kelime.trim().length < 2) { setAnlam(""); setDurum(""); return; }
+    let gecerli = true;
+    const t = setTimeout(() => {
+      cevir(kelime).catch(() => null).then((c) => { if (gecerli) { setAnlam(c ?? ""); setDurum(c ? "bulundu" : "yok"); } });
+    }, 350);
+    return () => { gecerli = false; clearTimeout(t); };
+  }, [kelime, elle]);
+  function gonder(e: FormEvent) {
+    e.preventDefault();
+    kaydet([{ word: kelime, meaning: anlam }], () => { setKelime(""); setAnlam(""); setElle(false); setDurum(""); kutu.current?.focus(); });
+  }
+  return (
+    <form onSubmit={gonder} className="grid items-end gap-3 sm:grid-cols-[1fr_1fr_auto]">
+      <Field label="İngilizce kelime"><Input ref={kutu} required maxLength={100} lang="en" autoCapitalize="none" autoComplete="off" value={kelime} onChange={(e) => setKelime(e.target.value)} /></Field>
+      <Field label="Anlamı"><Input required maxLength={200} autoComplete="off" value={anlam} onChange={(e) => { setAnlam(e.target.value); setElle(e.target.value !== ""); }} /></Field>
+      <Button type="submit" className="h-11" disabled={bekliyor}>Ekle</Button>
+      {!elle && durum && (
+        <p role="status" className="text-sm text-muted-foreground sm:col-span-3">
+          {durum === "bulundu" ? "Anlamı sözlükten geldi, uymuyorsa düzelt." : <>Sözlükte bulunamadı, anlamını kendin yaz. <a className="text-primary underline" target="_blank" rel="noreferrer" href={TURENG(kelime.trim())}>Tureng'de ara</a></>}
+        </p>
+      )}
+    </form>
+  );
+}
+
+function TopluEkle({ mevcut, bekliyor, kaydet }: EkleProps & { mevcut: Kelime[] }) {
+  const [metin, setMetin] = useState("");
+  const [satirlar, setSatirlar] = useState<Satir[] | null>(null);
+  const varolan = new Set(mevcut.map((k) => k.word.trim().toLowerCase()));
+  const yeniler = kelimeleriAyikla(metin).filter((k) => !varolan.has(k.word.toLowerCase()));
+  const hazirla = useMutation({
+    mutationFn: () => Promise.all(yeniler.map(async (k) => ({ ...k, meaning: k.meaning || (await cevir(k.word)) || "" }))),
+    onSuccess: setSatirlar,
+  });
+  if (!satirlar)
+    return (
+      <div className="grid gap-3">
+        <Field label={`Her satıra bir kelime yaz (en fazla ${EN_FAZLA})`}>
+          <Textarea value={metin} onChange={(e) => setMetin(e.target.value)} lang="en" autoCapitalize="none" placeholder={"abandon\nkeen\ngive up - vazgeçmek"} />
+        </Field>
+        <div className="flex items-center gap-3">
+          <Button disabled={!yeniler.length || yeniler.length > EN_FAZLA || hazirla.isPending} onClick={() => hazirla.mutate()}><Languages /> {yeniler.length} kelimeyi çevir</Button>
+          {yeniler.length > EN_FAZLA && <Etiket renk="kotu">En fazla {EN_FAZLA}</Etiket>}
+        </div>
+        {hazirla.error && <Hata>{hataMetni(hazirla.error)}</Hata>}
+      </div>
+    );
+  const eksik = satirlar.filter((s) => !s.meaning.trim()).length;
+  const dolu = satirlar.filter((s) => s.meaning.trim());
+  return (
+    <div className="grid gap-3">
+      <p className="text-sm text-muted-foreground">Anlamları kontrol et, uymayanı düzelt.{eksik > 0 && ` Anlamı boş kalan ${eksik} kelime eklenmez.`}</p>
+      <ul className="grid gap-2">
+        {satirlar.map((s, i) => (
+          <li key={s.word} className="grid grid-cols-[2fr_3fr_auto] items-center gap-2">
+            <span className="font-semibold break-words" lang="en">{s.word}</span>
+            <Input aria-label={`${s.word} anlamı`} placeholder="Anlamını yaz" maxLength={200} value={s.meaning} onChange={(e) => setSatirlar(satirlar.map((x, j) => (j === i ? { ...x, meaning: e.target.value } : x)))} />
+            <Button size="icon" variant="ghost" aria-label={`${s.word} kelimesini çıkar`} onClick={() => setSatirlar(satirlar.filter((_, j) => j !== i))}><X /></Button>
+          </li>
+        ))}
+      </ul>
+      <div className="flex gap-2">
+        <Button disabled={!dolu.length || bekliyor} onClick={() => kaydet(dolu, () => { setSatirlar(null); setMetin(""); })}>{dolu.length} kelimeyi ekle</Button>
+        <Button variant="ghost" onClick={() => setSatirlar(null)}>Geri dön</Button>
+      </div>
+    </div>
   );
 }

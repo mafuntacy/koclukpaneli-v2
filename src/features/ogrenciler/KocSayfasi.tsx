@@ -1,10 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChevronRight, Search, TriangleAlert, UserCheck, UserPlus, Users } from "lucide-react";
+import { BookOpenCheck, CalendarDays, ChartNoAxesColumnIncreasing, ChevronRight, FileText, Search, TriangleAlert, UserCheck, UserPlus, Users } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
 import { Avatar, Bos, Card, Etiket, Hata, Sayi, Yukleniyor } from "@/components/ui/card";
 import { Field, Input, Select } from "@/components/ui/field";
+import { BildirimDaveti } from "@/features/bildirim/Ayarlar";
 import { useHesap, useOturum } from "@/features/hesap/oturum";
 import { Lig } from "@/features/lig/Lig";
 import { supabase } from "@/lib/supabase";
@@ -12,11 +13,17 @@ import { bugun, gunAyYaz, gunYaz } from "@/lib/tarih";
 import { hataMetni } from "@/lib/utils";
 import { uyarilar, type Durum } from "./risk";
 import { dilOgrencisi } from "./sekmeler";
-import { SINAVLAR, SINIFLAR, sinavAdi, sinifAdi, type Sinav } from "./sinavlar";
+import { SINAVLAR, SINIFLAR } from "./sinavlar";
+import { siniflar, sinifYaz, useOgrencilerim, type OgrenciKaydi as Ogrenci } from "./useOgrencilerim";
 
-type Ogrenci = { id: string; full_name: string; exam_type: Sinav; grade: string | null; user_id: string | null; league_hidden: boolean };
 type Istek = { user_id: string; full_name: string; exam_type: string; grade: string | null };
-const sinifYaz = (o: { exam_type: string; grade: string | null }) => [o.grade && sinifAdi(o.grade), sinavAdi(o.exam_type)].filter(Boolean).join(", ");
+
+const KISAYOLLAR = [
+  ["/koc/toplu?tur=odev", "Toplu ödev ver", BookOpenCheck],
+  ["/koc/toplu?tur=deneme", "Toplu deneme gir", ChartNoAxesColumnIncreasing],
+  ["/koc/toplu?tur=plan", "Program ver", CalendarDays],
+  ["/koc/raporlar", "Sınıf raporları", FileText],
+] as const;
 
 export function KocSayfasi() {
   const uid = useOturum().session!.user.id;
@@ -26,14 +33,7 @@ export function KocSayfasi() {
   const [ekleAcik, setEkleAcik] = useState(false);
   const yenile = () => queryClient.invalidateQueries({ queryKey: ["koc", uid] });
 
-  const ogrenciler = useQuery({
-    queryKey: ["koc", uid, "ogrenciler"],
-    queryFn: async () => {
-      const { data, error } = await supabase.from("students").select("id, full_name, exam_type, grade, user_id, league_hidden").eq("coach_id", uid).order("full_name");
-      if (error) throw error;
-      return data as Ogrenci[];
-    },
-  });
+  const ogrenciler = useOgrencilerim();
   const durumlar = useQuery({
     queryKey: ["koc", uid, "durumlar"],
     queryFn: async () => {
@@ -86,6 +86,12 @@ export function KocSayfasi() {
         <Sayi dikey icon={UserCheck} deger={durumlar.data ? giren : "…"} ad="bugün siteye giren" renk="iyi" />
         <Sayi dikey icon={TriangleAlert} deger={durumlar.data && ogrenciler.data ? dikkat.length : "…"} ad="ilgilenmen gereken" renk="vurgu" />
       </div>
+      <nav aria-label="Kısayollar" className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+        {KISAYOLLAR.map(([adres, metin, Icon]) => (
+          <Link key={adres} to={adres} className="flex items-center gap-2.5 rounded-2xl border bg-card p-3 text-sm font-semibold shadow-soft transition-colors hover:border-primary/40 hover:text-primary"><Icon className="size-5 shrink-0 text-primary" aria-hidden />{metin}</Link>
+        ))}
+      </nav>
+      <BildirimDaveti uid={uid} />
       {Boolean(istekler.data?.length) && (
         <Card title="Onay bekleyen öğrenciler" icon={UserPlus} className="border-highlight">
           <ul className="divide-y">
@@ -151,13 +157,14 @@ export function KocSayfasi() {
 
 /** Koç ligi sınıf seçerek görür; her lig aynı sınıf ve alandaki öğrencilerden oluşur. */
 function KocLigi({ ogrenciler }: { ogrenciler: Ogrenci[] }) {
-  const siniflar = [...new Map(ogrenciler.map((o) => [sinifYaz(o), o])).entries()].sort(([a], [b]) => a.localeCompare(b, "tr", { numeric: true }));
+  const gruplar = siniflar(ogrenciler);
   const [secili, setSecili] = useState("");
-  const [ad, o] = siniflar.find(([k]) => k === secili) ?? siniflar[0] ?? [];
+  const [ad, uyeler] = gruplar.find(([k]) => k === secili) ?? gruplar[0] ?? [];
+  const o = uyeler?.[0];
   if (!ad || !o) return null;
   return (
     <div className="grid gap-2">
-      {siniflar.length > 1 && <Select aria-label="Lig sınıfı" value={ad} onChange={(e) => setSecili(e.target.value)}>{siniflar.map(([k]) => <option key={k}>{k}</option>)}</Select>}
+      {gruplar.length > 1 && <Select aria-label="Lig sınıfı" value={ad} onChange={(e) => setSecili(e.target.value)}>{gruplar.map(([k]) => <option key={k}>{k}</option>)}</Select>}
       <Lig key={ad} ogrenciId={o.id} sinif={ad} kelimeVar={dilOgrencisi(o.exam_type)} />
     </div>
   );

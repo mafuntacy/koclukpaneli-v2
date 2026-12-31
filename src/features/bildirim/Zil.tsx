@@ -1,15 +1,16 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Award, Bell, BellRing, BookOpenCheck, CalendarCheck2, ChartNoAxesColumnIncreasing, ClipboardCheck, PartyPopper, UserPlus, X, type LucideIcon } from "lucide-react";
+import { Award, Bell, BellRing, BookOpenCheck, CalendarCheck2, ChartNoAxesColumnIncreasing, ClipboardCheck, FileText, PartyPopper, UserPlus, X, type LucideIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { Button } from "@/components/ui/button";
 import { Hata } from "@/components/ui/card";
 import { supabase } from "@/lib/supabase";
 import { cn, hataMetni } from "@/lib/utils";
+import { BildirimAyarlari } from "./Ayarlar";
 
 type Bildirim = { id: string; kind: string; title: string; body: string | null; link: string | null; read_at: string | null; created_at: string };
 const SIMGE: Record<string, LucideIcon> = {
-  odev: BookOpenCheck, program: CalendarCheck2, deneme: ChartNoAxesColumnIncreasing, rozet: Award, gun: PartyPopper, istek: UserPlus, basvuru: ClipboardCheck,
+  odev: BookOpenCheck, program: CalendarCheck2, deneme: ChartNoAxesColumnIncreasing, rozet: Award, gun: PartyPopper, istek: UserPlus, basvuru: ClipboardCheck, dosya: FileText, rapor: FileText,
 };
 
 function neZaman(iso: string): string {
@@ -70,6 +71,7 @@ export function Zil({ uid }: { uid: string }) {
             <h2 className="font-bold">Bildirimler</h2>
             <Button size="icon" variant="ghost" aria-label="Kapat" onClick={kapat}><X /></Button>
           </div>
+          <BildirimAyarlari uid={uid} />
           {bildirimler.error && <Hata>{hataMetni(bildirimler.error)}</Hata>}
           {bildirimler.isSuccess && liste.length === 0 && <p className="p-8 text-center text-sm text-muted-foreground">Henüz bildirimin yok.</p>}
           <ul className="divide-y">

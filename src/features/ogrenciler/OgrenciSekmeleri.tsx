@@ -1,6 +1,7 @@
 import { Ellipsis } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Denemeler } from "@/features/denemeler/Denemeler";
+import { Dosyalar } from "@/features/dosyalar/Dosyalar";
 import { Kelimeler } from "@/features/kelime/Kelimeler";
 import { KonuTakibi } from "@/features/konular/KonuTakibi";
 import { Lig } from "@/features/lig/Lig";
@@ -9,6 +10,7 @@ import { BugunSayfasi } from "@/features/ozet/BugunSayfasi";
 import { KocOzeti } from "@/features/ozet/KocOzeti";
 import { Program } from "@/features/program/Program";
 import { PuanHesapla } from "@/features/puan/PuanHesapla";
+import { OgrenciRaporu } from "@/features/rapor/OgrenciRaporu";
 import { Rozetler } from "@/features/rozetler/Rozetler";
 import { cn } from "@/lib/utils";
 import { dilOgrencisi, sekmeler, useSekme, type Sekme, type SekmeTanimi } from "./sekmeler";
@@ -29,6 +31,7 @@ export function OgrenciSekmeleri({ ogrenci, koc }: { ogrenci: Ogrenci; koc: bool
         {sekme === "kelimeler" && <Kelimeler ogrenci={ogrenci} koc={koc} />}
         {sekme === "lig" && <Lig ogrenciId={ogrenci.id} kelimeVar={dilOgrencisi(ogrenci.exam_type)} sinif={[ogrenci.grade && sinifAdi(ogrenci.grade), sinavAdi(ogrenci.exam_type)].filter(Boolean).join(", ")} />}
         {sekme === "rozetler" && <Rozetler ogrenci={ogrenci} koc={koc} />}
+        {sekme === "dosyalar" && <div className="grid gap-4"><OgrenciRaporu ogrenci={ogrenci} koc={koc} /><Dosyalar ogrenci={ogrenci} koc={koc} /></div>}
         {sekme === "puan" && <PuanHesapla ogrenci={ogrenci} />}
       </div>
       {!koc && <AltCubuk liste={liste} sekme={sekme} git={git} />}

@@ -1,8 +1,8 @@
-import { Award, BookA, BookOpenCheck, Calculator, CalendarDays, ChartNoAxesColumnIncreasing, House, LibraryBig, Trophy, type LucideIcon } from "lucide-react";
+import { Award, BookA, BookOpenCheck, Calculator, CalendarDays, ChartNoAxesColumnIncreasing, FileText, House, LibraryBig, Trophy, type LucideIcon } from "lucide-react";
 import { useSearchParams } from "react-router";
 import type { Sinav } from "./sinavlar";
 
-export type Sekme = "ozet" | "program" | "odevler" | "denemeler" | "konular" | "kelimeler" | "rozetler" | "lig" | "puan";
+export type Sekme = "ozet" | "program" | "odevler" | "denemeler" | "konular" | "kelimeler" | "rozetler" | "lig" | "dosyalar" | "puan";
 export type SekmeTanimi = { id: Sekme; ad: string; icon: LucideIcon };
 
 export const dilOgrencisi = (sinav: Sinav) => sinav === "YDT" || sinav === "YDS";
@@ -18,6 +18,7 @@ export function sekmeler(sinav: Sinav, koc: boolean): SekmeTanimi[] {
     dilOgrencisi(sinav) && { id: "kelimeler", ad: "Kelimeler", icon: BookA },
     { id: "lig", ad: "Lig", icon: Trophy },
     { id: "rozetler", ad: "Rozetler", icon: Award },
+    { id: "dosyalar", ad: "Raporlar", icon: FileText },
     !koc && sinav !== "LGS" && sinav !== "YDS" && { id: "puan", ad: "Puan hesapla", icon: Calculator },
   ];
   return hepsi.filter((s) => s !== false);

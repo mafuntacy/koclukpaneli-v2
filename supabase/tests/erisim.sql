@@ -178,8 +178,52 @@ set role authenticated;
 select pg_temp.login(:'ogr1');
 insert into public.exam_applications(student_id) values (:'s1');
 select pg_temp.beklenen('dönem içinde başvurdum denir', (select count(*) = 1 from public.exam_applications));
-reset role; set role anon;
+-- Bildirim teslimi, hazır plan, toplu deneme, dosyalar
+set role authenticated;
+select pg_temp.login(:'ogr1');
+select public.save_push_subscription('https://fcm.googleapis.com/fcm/send/a', 'k', 'a');
+select pg_temp.reddedilir('bilinmeyen adrese bildirim kaydedilmez', 'select public.save_push_subscription(''https://evil.example/x'', ''k'', ''a'')');
+select pg_temp.reddedilir('gönderim anahtarı okunamaz', 'select * from public.delivery_config');
+select pg_temp.reddedilir('bekleyen bildirimler tarayıcıdan alınamaz', 'select public.claim_deliveries()');
+select pg_temp.reddedilir('öğrenci program kuramaz', format('select public.create_plan(array[%L]::uuid[], ''P'', current_date, current_date, ''[{"task_date":"%s","subject":"a","topic":"b"}]'')', :'s1', current_date));
+select pg_temp.beklenen('bildirim durumu okunur', (select (public.notification_status()->>'email')::boolean));
+insert into public.notification_settings values (:'ogr1', false);
+select pg_temp.beklenen('e-posta ayarı kapanır', not (select (public.notification_status()->>'email')::boolean));
+select pg_temp.reddedilir('başkasının ayarı değişmez', format('insert into public.notification_settings values (%L, false)', :'ogr2'));
+select pg_temp.reddedilir('öğrenci dosya ekleyemez', format('insert into public.student_files(student_id,title,path,size) values (%L,''a'',''%s/a.pdf'',1)', :'s1', :'s1'));
+select pg_temp.reddedilir('öğrenci depoya yükleyemez', format('insert into storage.objects(bucket_id,name) values (''ogrenci-dosyalari'',''%s/a.pdf'')', :'s1'));
+select pg_temp.login(:'ogr2');
+select pg_temp.beklenen('başkasının cihazı görünmez', (select count(*) = 0 from public.push_subscriptions));
+select pg_temp.login(:'koc1');
+select public.create_plan(array[:'s1']::uuid[], 'Hazır', current_date, current_date + 1, jsonb_build_array(
+  jsonb_build_object('task_date', current_date, 'subject', 'TYT Türkçe', 'topic', 'İlk', 'question_count', 20), jsonb_build_object('task_date', current_date + 1, 'subject', 'Deneme', 'topic', 'İkinci'))) as planlar \gset
+select pg_temp.beklenen('hazır plan görevleriyle kurulur', (select string_agg(topic || question_count, ',' order by legacy_id) = 'İlk20,İkinci0' from public.study_tasks where plan_id = (:'planlar'::uuid[])[1]));
+select pg_temp.reddedilir('program dışı tarih kabul edilmez', format('select public.create_plan(array[%L]::uuid[], ''P'', current_date, current_date, ''[{"task_date":"2020-01-01","subject":"a","topic":"b"}]'')', :'s1'));
+select pg_temp.beklenen('toplu deneme kaydedilir', public.save_exams('tyt', 'Toplu', current_date, null, jsonb_build_array(jsonb_build_object('student_id', :'s1', 'sections', '[{"key":"turkce","correct":30,"wrong":4}]'::jsonb))) = 1);
+select pg_temp.reddedilir('toplu denemede biri hatalıysa hiçbiri kaydedilmez', format('select public.save_exams(''tyt'', ''Yarım'', current_date, null, ''[{"student_id":"%s","sections":[{"key":"turkce","correct":3,"wrong":4}]},{"student_id":"%s","sections":[]}]'')', :'s1', :'s1'));
+select pg_temp.beklenen('yarım kayıt kalmaz', (select count(*) = 0 from public.exams where name = 'Yarım'));
+insert into storage.objects(bucket_id, name) values ('ogrenci-dosyalari', :'s1' || '/a.pdf');
+insert into public.student_files(student_id, title, path, size) values (:'s1', 'Eski karne', :'s1' || '/a.pdf', 1);
+select pg_temp.login(:'koc2');
+select pg_temp.beklenen('başka koç dosyayı göremez', (select count(*) from public.student_files) + (select count(*) from storage.objects) = 0);
+select pg_temp.reddedilir('başka koç dosya yükleyemez', format('insert into storage.objects(bucket_id,name) values (''ogrenci-dosyalari'',''%s/b.pdf'')', :'s1'));
+select pg_temp.reddedilir('başka koç program kuramaz', format('select public.create_plan(array[%L]::uuid[], ''P'', current_date, current_date, ''[{"task_date":"%s","subject":"a","topic":"b"}]'')', :'s1', current_date));
+select pg_temp.reddedilir('başka koç toplu deneme giremez', format('select public.save_exams(''tyt'', ''X'', current_date, null, ''[{"student_id":"%s","sections":[{"key":"turkce","correct":3,"wrong":4}]}]'')', :'s1'));
+select pg_temp.login(:'ogr1');
+select pg_temp.beklenen('öğrenci dosyasını görür', (select count(*) from public.student_files) + (select count(*) from storage.objects) = 2);
+reset role;
+update auth.users set email = 'o1@example.com', email_confirmed_at = now() where id = :'ogr1';
+update auth.users set email = 'k1@example.com', email_confirmed_at = now() where id = :'koc1';
+select public.claim_deliveries() as teslim \gset
+select pg_temp.beklenen('bildirimler kişi başına toplanır, dosya haberi gider', (select count(*) = 1 and bool_and(k->>'email' is null) and bool_and(jsonb_array_length(k->'devices') = 1)
+  and bool_or(k->'items' @> '[{"kind":"dosya"}]') from jsonb_array_elements(:'teslim'::jsonb->'people') k where k->>'user_id' = :'ogr1'));
+select pg_temp.beklenen('ayarı açık kişiye e-posta gider', (select k->>'email' = 'k1@example.com' from jsonb_array_elements(:'teslim'::jsonb->'people') k where k->>'user_id' = :'koc1'));
+select pg_temp.beklenen('aynı bildirim ikinci kez gitmez', public.claim_deliveries()->'people' = '[]');
+select public.weekly_report_notice(), public.trigger_delivery();
+select pg_temp.beklenen('haftalık rapor haberi koça gider', (select count(*) = 1 from public.notifications where kind = 'rapor' and user_id = :'koc1'));
+set role anon;
 select pg_temp.reddedilir('girişsiz lig okunamaz', format('select * from public.league(%L)', :'s1'));
 select pg_temp.reddedilir('girişsiz bildirim okunamaz', 'select * from public.notifications');
+select pg_temp.reddedilir('girişsiz dosya okunamaz', 'select * from public.student_files');
 reset role;
 \echo TÜM ERİŞİM TESTLERİ GEÇTİ

@@ -1,0 +1,4 @@
+İngilizce-Türkçe sözlük verisi
+Kaynak: @langle/en-tr 2026.1224.2 (https://github.com/stkhat/langle). İngilizce ve Türkçe Vikisözlük katkıcılarının çalışmasına dayanır.
+Lisans: Creative Commons Attribution-ShareAlike 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+Değişiklik: Kayıtlar kelime başına en çok üç kısa karşılığa indirildi ve harflere bölündü (scripts/sozluk/hazirla.py).

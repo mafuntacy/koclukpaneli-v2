@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Copy, Plus } from "lucide-react";
+import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Copy, Plus, WandSparkles } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Bos, Card, Etiket, Hata, Ilerleme, Yukleniyor } from "@/components/ui/card";
@@ -8,12 +8,25 @@ import { SilDugmesi } from "@/components/ui/sil";
 import type { Ogrenci } from "@/features/ogrenciler/sinavlar";
 import { supabase } from "@/lib/supabase";
 import { bugun, gunAyYaz, gunEkle, gunYaz, haftaBasi } from "@/lib/tarih";
+import { PdfHazirla } from "@/features/rapor/PdfHazirla";
 import { cn, hataMetni } from "@/lib/utils";
 import { GorevFormu, PlanFormu } from "./formlar";
+import { HazirPlanKarti } from "./HazirPlanFormu";
 import { acilacakPlan, gorevOzeti, sayiYaDaBos, sonucYaz, type Gorev, type Plan } from "./program";
 
 const GOREV_ALANLARI = "task_date, subject, topic, topic_minutes, question_minutes, question_count, review_minutes, note";
-type Form = { tur: "plan"; plan: Plan | null } | { tur: "gorev"; gorev: Gorev | null; gun: string };
+type Form = { tur: "plan"; plan: Plan | null } | { tur: "hazir" } | { tur: "gorev"; gorev: Gorev | null; gun: string };
+
+async function butunGorevler(planId: string): Promise<Gorev[]> {
+  const hepsi: Gorev[] = [];
+  for (let i = 0; ; i += 1000) {
+    const { data, error } = await supabase.from("study_tasks").select(`id, ${GOREV_ALANLARI}, completed, solved, minutes`)
+      .eq("plan_id", planId).order("task_date").order("legacy_id").order("id").range(i, i + 999);
+    if (error) throw error;
+    hepsi.push(...(data as unknown as Gorev[]));
+    if (data.length < 1000) return hepsi;
+  }
+}
 
 /** koc: programı düzenler. Öğrenci görevleri işaretler ve sonucunu yazar. */
 export function Program({ ogrenci, koc }: { ogrenci: Ogrenci; koc: boolean }) {
@@ -83,6 +96,8 @@ export function Program({ ogrenci, koc }: { ogrenci: Ogrenci; koc: boolean }) {
   if (form?.tur === "plan")
     return <PlanFormu ogrenci={ogrenci} plan={form.plan} kapat={() => setForm(null)}
       bitti={async (id) => { await yenile(); setSecili(id); setHafta(null); setForm(null); }} />;
+  if (form?.tur === "hazir")
+    return <HazirPlanKarti ogrenci={ogrenci} kapat={() => setForm(null)} bitti={async (id) => { await yenile(); setSecili(id); setHafta(null); setForm(null); }} />;
   if (form?.tur === "gorev" && plan)
     return <GorevFormu ogrenci={ogrenci} plan={plan} gorev={form.gorev} gun={form.gun} kapat={() => setForm(null)}
       bitti={async () => { await yenile(); setForm(null); }} />;
@@ -90,7 +105,12 @@ export function Program({ ogrenci, koc }: { ogrenci: Ogrenci; koc: boolean }) {
     return (
       <Card title="Program" icon={CalendarDays}>
         <Bos>{koc ? "Bu öğrencinin henüz programı yok." : "Koçun henüz program hazırlamadı."}</Bos>
-        {koc && <Button className="mt-3" onClick={() => setForm({ tur: "plan", plan: null })}>Program oluştur</Button>}
+        {koc && (
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Button onClick={() => setForm({ tur: "hazir" })}><WandSparkles /> Hazır plan ver</Button>
+            <Button variant="outline" onClick={() => setForm({ tur: "plan", plan: null })}>Boş program oluştur</Button>
+          </div>
+        )}
       </Card>
     );
 
@@ -116,6 +136,7 @@ export function Program({ ogrenci, koc }: { ogrenci: Ogrenci; koc: boolean }) {
       {koc && (
         <div className="mt-3 flex flex-wrap gap-2">
           <Button onClick={() => setForm({ tur: "plan", plan: null })}><Plus /> Yeni program</Button>
+          <Button variant="outline" onClick={() => setForm({ tur: "hazir" })}><WandSparkles /> Hazır plan</Button>
           <Button variant="outline" onClick={() => setForm({ tur: "plan", plan })}>Programı düzenle</Button>
           <SilDugmesi key={plan.id} ad="Programı sil" bekliyor={planSil.isPending} sil={() => planSil.mutate(plan.id)} />
         </div>
@@ -134,6 +155,12 @@ export function Program({ ogrenci, koc }: { ogrenci: Ogrenci; koc: boolean }) {
           <p className="mt-3 mb-2 text-sm text-muted-foreground">{liste.length} görevden {biten} tanesi tamamlandı{cozulen > 0 && `, ${cozulen} soru çözüldü`}.</p>
           <Ilerleme deger={biten} en={liste.length} ad="Tamamlanan görevler" />
         </>
+      )}
+      {gorevler.isSuccess && liste.length > 0 && (
+        <div className="mt-3 flex flex-wrap gap-2">
+          <PdfHazirla key={`${plan.id}${pazartesi}`} variant="outline" ad="Bu haftanın PDF'i" hazirla={async () => (await import("@/features/rapor/pdf")).programPdf(ogrenci, plan, liste)} />
+          <PdfHazirla key={plan.id} variant="outline" ad="Bütün programın PDF'i" hazirla={async () => (await import("@/features/rapor/pdf")).programPdf(ogrenci, plan, await butunGorevler(plan.id))} />
+        </div>
       )}
       {gorevler.isSuccess && gunler.length === 0 && <div className="mt-4"><Bos>Bu hafta görev yok.</Bos></div>}
       {gorevler.isSuccess && gunler.map((gun) => (

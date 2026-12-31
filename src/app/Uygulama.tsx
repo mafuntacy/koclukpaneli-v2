@@ -5,6 +5,7 @@ import { BrowserRouter, Link, Navigate, NavLink, Outlet, Route, Routes } from "r
 import { Button } from "@/components/ui/button";
 import { Card, Hata, Yukleniyor } from "@/components/ui/card";
 import { Logo } from "@/components/ui/logo";
+import { cikisYap } from "@/features/bildirim/cihaz";
 import { Zil } from "@/features/bildirim/Zil";
 import { BaslangicSayfasi } from "@/features/hesap/BaslangicSayfasi";
 import { GirisSayfasi } from "@/features/hesap/GirisSayfasi";
@@ -15,8 +16,10 @@ import { YoneticiSayfasi } from "@/features/hesap/YoneticiSayfasi";
 import { KocSayfasi } from "@/features/ogrenciler/KocSayfasi";
 import { OgrenciDetaySayfasi } from "@/features/ogrenciler/OgrenciDetaySayfasi";
 import { OgrenciSayfasi } from "@/features/ogrenciler/OgrenciSayfasi";
+import { RaporlarSayfasi } from "@/features/rapor/RaporlarSayfasi";
+import { TopluSayfasi } from "@/features/toplu/TopluSayfasi";
 import { VeliSayfasi } from "@/features/veli/VeliSayfasi";
-import { supabase, supabaseHazir } from "@/lib/supabase";
+import { supabaseHazir } from "@/lib/supabase";
 import { cn, hataMetni } from "@/lib/utils";
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, retry: 1 } } });
@@ -41,7 +44,7 @@ function Cerceve() {
           {koc?.status === "approved" && <NavLink to="/koc" className={baglanti}>Öğrencilerim</NavLink>}
           {yonetici && <NavLink to="/yonetici" className={baglanti}>Yönetim</NavLink>}
           <Zil uid={session.user.id} />
-          <Button size="icon" className="bg-white/10 shadow-none hover:bg-white/20" aria-label="Çıkış yap" title="Çıkış yap" onClick={() => supabase.auth.signOut()}><LogOut /></Button>
+          <Button size="icon" className="bg-white/10 shadow-none hover:bg-white/20" aria-label="Çıkış yap" title="Çıkış yap" onClick={() => cikisYap()}><LogOut /></Button>
         </div>
       </header>
       <main className="mx-auto max-w-6xl p-3 py-4 sm:p-4 sm:py-6"><Outlet /></main>
@@ -73,6 +76,8 @@ export function Uygulama() {
               <Route path="/baslangic" element={<BaslangicSayfasi />} />
               <Route path="/koc" element={<Yalniz izin={(h) => h.koc?.status === "approved"}><KocSayfasi /></Yalniz>} />
               <Route path="/koc/ogrenci/:id" element={<Yalniz izin={(h) => h.koc?.status === "approved"}><OgrenciDetaySayfasi /></Yalniz>} />
+              <Route path="/koc/toplu" element={<Yalniz izin={(h) => h.koc?.status === "approved"}><TopluSayfasi /></Yalniz>} />
+              <Route path="/koc/raporlar" element={<Yalniz izin={(h) => h.koc?.status === "approved"}><RaporlarSayfasi /></Yalniz>} />
               <Route path="/ogrenci" element={<Yalniz izin={(h) => Boolean(h.ogrenci)}><OgrenciSayfasi /></Yalniz>} />
               <Route path="/yonetici" element={<Yalniz izin={(h) => h.yonetici}><YoneticiSayfasi /></Yalniz>} />
               <Route path="*" element={<Card title="Sayfa bulunamadı"><Link to="/" className="text-primary underline">Ana sayfaya dön</Link></Card>} />

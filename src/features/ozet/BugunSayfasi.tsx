@@ -3,8 +3,10 @@ import { Award, BookA, BookOpenCheck, CalendarCheck2, ChevronRight, Clock3, Flam
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Bos, Card, Etiket, Hata, Ilerleme, Sayi } from "@/components/ui/card";
+import { BildirimDaveti } from "@/features/bildirim/Ayarlar";
 import { useDenemeler } from "@/features/denemeler/useDenemeler";
 import { netYaz } from "@/features/denemeler/sonuc";
+import { useOturum } from "@/features/hesap/oturum";
 import { KonuTekrari } from "@/features/konular/KonuTekrari";
 import { useLig } from "@/features/lig/lig";
 import { OdakSayaci } from "@/features/odak/OdakSayaci";
@@ -24,6 +26,7 @@ import { useYakinGorevler } from "./veriler";
 
 /** Öğrencinin açılış ekranı. */
 export function BugunSayfasi({ ogrenci, git }: { ogrenci: Ogrenci; git: (s: Sekme) => void }) {
+  const uid = useOturum().session!.user.id;
   const [odak, setOdak] = useState<{ id: string } | null>(null);
   const gorevler = useYakinGorevler(ogrenci.id);
   const denemeler = useDenemeler(ogrenci.id);
@@ -47,6 +50,7 @@ export function BugunSayfasi({ ogrenci, git }: { ogrenci: Ogrenci; git: (s: Sekm
         <SinavSayaclari ogrenci={ogrenci} />
       </section>
       {hata && <Hata>{hataMetni(hata)}</Hata>}
+      <BildirimDaveti uid={uid} />
       <BasvuruKarti ogrenci={ogrenci} />
       <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
         <Sayi icon={ListChecks} deger={sayilar.data?.week_solved ?? "…"} ad="son 7 günde soru" />

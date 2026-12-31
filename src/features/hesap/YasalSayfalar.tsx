@@ -24,6 +24,8 @@ export const GizlilikSayfasi = () => (
         <li>Hesap bilgileri: ad, e-posta adresi ve parolanın geri çevrilemeyen özeti.</li>
         <li>Eğitim bilgileri: sınıf, hazırlanılan sınav, hedefler, konu durumu, deneme sonuçları, program ve ödevler.</li>
         <li>Kullanım bilgileri: siteye girilen günler, eklenen kelimeler, kazanılan rozetler, YKS başvuru işareti ve bildirimler.</li>
+        <li>Koçun eklediği PDF dosyaları.</li>
+        <li>Telefon bildirimini açtıysan cihazının bildirim adresi. Bildirimi kapatınca ya da çıkış yapınca silinir.</li>
         <li>Koç eklediyse iletişim bilgileri: öğrenci telefonu, veli adı ve telefonu.</li>
       </ul>
     </Card>
@@ -34,7 +36,13 @@ export const GizlilikSayfasi = () => (
       <p>Öğrencinin bilgilerini öğrencinin kendisi, koçu ve site yöneticisi görür. Sınıf liginde, aynı koçun aynı sınıf ve alandaki öğrencileri birbirinin adını ve lig puanını görür. Koç bir veli bağlantısı oluşturursa, bağlantıya sahip kişi öğrencinin özetini görebilir. Bilgileri satmayız ve reklam için kullanmayız.</p>
     </Card>
     <Card title="Nerede saklanır?">
-      <p>Veriler, hizmet sağlayıcımız Supabase'in Avrupa Birliği'ndeki (İrlanda) sunucularında tutulur. Site Cloudflare üzerinden yayınlanır. Tarayıcında yalnızca oturumunu açık tutan bilgi, odak sayacının süresi ve puan hesaplamada yazdığın diploma notu saklanır.</p>
+      <p>Veriler ve dosyalar, hizmet sağlayıcımız Supabase'in Avrupa Birliği'ndeki (İrlanda) sunucularında tutulur. Site Cloudflare üzerinden yayınlanır. Tarayıcında yalnızca oturumunu açık tutan bilgi, odak sayacının süresi ve puan hesaplamada yazdığın diploma notu saklanır.</p>
+    </Card>
+    <Card title="Bildirimler">
+      <p>Telefon bildirimleri, kullandığın tarayıcının bildirim hizmeti (Google, Apple, Mozilla ya da Microsoft) üzerinden şifreli gider. E-posta bildirimleri hesabındaki adrese Gmail üzerinden gönderilir. İkisini de zil menüsündeki ayarlardan kapatabilirsin.</p>
+    </Card>
+    <Card title="Sözlük kaynağı">
+      <p>Kelime çevirileri siteyle birlikte gelen sözlükten yapılır, yazdığın kelimeler başka bir hizmete gönderilmez. Sözlük verisi CC BY-SA 4.0 lisanslıdır, ayrıntısı <a className="text-primary underline" href="/sozluk/KAYNAK.txt">kaynak sayfasındadır</a>.</p>
     </Card>
     <Card title="Hakların">
       <p>Bilgilerinin bir kopyasını, düzeltilmesini ya da silinmesini isteyebilirsin. 18 yaşından küçük öğrenciler için veliler de istekte bulunabilir.</p>
