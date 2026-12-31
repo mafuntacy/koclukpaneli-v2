@@ -49,9 +49,9 @@ export function Kelimeler({ ogrenci, koc }: { ogrenci: Ogrenci; koc: boolean }) 
   return (
     <div className="grid gap-4">
       <div className="grid grid-cols-3 gap-2 sm:gap-3">
-        <Sayi icon={BookA} deger={liste.length} ad="kelime" />
-        <Sayi icon={Layers} deger={bekleyen.length} ad="tekrar bekliyor" renk="vurgu" />
-        <Sayi icon={Check} deger={liste.filter((k) => k.level === 5).length} ad="iyi biliniyor" renk="iyi" />
+        <Sayi dikey icon={BookA} deger={liste.length} ad="kelime" />
+        <Sayi dikey icon={Layers} deger={bekleyen.length} ad="tekrar bekliyor" renk="vurgu" />
+        <Sayi dikey icon={Check} deger={liste.filter((k) => k.level === 5).length} ad="iyi biliniyor" renk="iyi" />
       </div>
       {!koc && <Calisma bekleyen={bekleyen} bos={!liste.length} yenile={yenile} />}
       {!koc && <KelimeEkle ogrenci={ogrenci} mevcut={liste} yenile={yenile} />}

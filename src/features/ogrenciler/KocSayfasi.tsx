@@ -82,9 +82,9 @@ export function KocSayfasi() {
       </section>
       {hata && <Hata>{hataMetni(hata)}</Hata>}
       <div className="grid grid-cols-3 gap-2 sm:gap-3">
-        <Sayi icon={Users} deger={ogrenciler.data?.length ?? "…"} ad="öğrenci" />
-        <Sayi icon={UserCheck} deger={durumlar.data ? giren : "…"} ad="bugün siteye giren" renk="iyi" />
-        <Sayi icon={TriangleAlert} deger={durumlar.data && ogrenciler.data ? dikkat.length : "…"} ad="ilgilenmen gereken" renk="vurgu" />
+        <Sayi dikey icon={Users} deger={ogrenciler.data?.length ?? "…"} ad="öğrenci" />
+        <Sayi dikey icon={UserCheck} deger={durumlar.data ? giren : "…"} ad="bugün siteye giren" renk="iyi" />
+        <Sayi dikey icon={TriangleAlert} deger={durumlar.data && ogrenciler.data ? dikkat.length : "…"} ad="ilgilenmen gereken" renk="vurgu" />
       </div>
       {Boolean(istekler.data?.length) && (
         <Card title="Onay bekleyen öğrenciler" icon={UserPlus} className="border-highlight">

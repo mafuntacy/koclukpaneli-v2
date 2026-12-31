@@ -58,9 +58,10 @@ export function Ilerleme({ deger, en, ad, className }: { deger: number; en: numb
   );
 }
 
-export function Sayi({ icon: Icon, deger, ad, renk = "ana" }: { icon: LucideIcon; deger: ReactNode; ad: string; renk?: Renk }) {
+/** dikey: telefonda yan yana üç kutu sığsın diye simge üstte durur. */
+export function Sayi({ icon: Icon, deger, ad, renk = "ana", dikey }: { icon: LucideIcon; deger: ReactNode; ad: string; renk?: Renk; dikey?: boolean }) {
   return (
-    <div className="flex h-full min-w-0 flex-wrap content-start items-center gap-x-3 gap-y-1 rounded-2xl border bg-card p-3 shadow-soft min-[400px]:flex-nowrap">
+    <div className={cn("flex min-w-0 gap-x-3 gap-y-2 rounded-2xl border bg-card p-3 shadow-soft", dikey ? "flex-col sm:flex-row sm:items-center" : "items-center")}>
       <span className={cn("grid size-10 shrink-0 place-items-center rounded-xl", RENK[renk])}><Icon className="size-5" aria-hidden /></span>
       <div className="min-w-0">
         <p className="font-display text-xl leading-tight font-bold">{deger}</p>

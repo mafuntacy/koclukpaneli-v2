@@ -61,9 +61,9 @@ export function VeliSayfasi() {
         <Button variant="outline" size="icon" aria-label="Sonraki hafta" disabled={hafta >= haftaBasi(bugun())} onClick={() => setHafta(gunEkle(hafta, 7))}><ChevronRight /></Button>
       </div>
       <div className="grid grid-cols-3 gap-2">
-        <Sayi icon={CalendarCheck2} renk="iyi" deger={`${biten}/${data.tasks.length}`} ad="görev tamam" />
-        <Sayi icon={ListChecks} deger={soru} ad="soru çözüldü" />
-        <Sayi icon={BookOpenCheck} renk="vurgu" deger={`${teslim}/${data.homework.length}`} ad="ödev teslim" />
+        <Sayi dikey icon={CalendarCheck2} renk="iyi" deger={`${biten}/${data.tasks.length}`} ad="görev tamam" />
+        <Sayi dikey icon={ListChecks} deger={soru} ad="soru çözüldü" />
+        <Sayi dikey icon={BookOpenCheck} renk="vurgu" deger={`${teslim}/${data.homework.length}`} ad="ödev teslim" />
       </div>
       <Card title="Haftalık görevler" icon={CalendarDays}>
         {data.tasks.length === 0 && <Bos>Bu hafta görev yok.</Bos>}
