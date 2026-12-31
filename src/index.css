@@ -1,20 +1,52 @@
 @import "tailwindcss";
+@import "@fontsource-variable/figtree/wght.css";
+@import "@fontsource-variable/bricolage-grotesque/wght.css";
 
 @theme {
-  --color-background: oklch(0.972 0.011 88);
-  --color-foreground: oklch(0.25 0.035 232);
-  --color-card: oklch(0.996 0.005 90);
-  --color-primary: oklch(0.45 0.088 190);
+  --font-sans: "Figtree Variable", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Figtree Variable", system-ui, sans-serif;
+  --color-background: oklch(0.972 0.012 88);
+  --color-foreground: oklch(0.25 0.035 220);
+  --color-card: oklch(0.997 0.004 90);
+  --color-primary: oklch(0.46 0.088 188);
   --color-primary-foreground: oklch(0.985 0.012 90);
-  --color-muted: oklch(0.945 0.012 88);
-  --color-muted-foreground: oklch(0.5 0.028 232);
-  --color-destructive: oklch(0.56 0.19 27);
-  --color-border: oklch(0.905 0.014 88);
+  --color-deep: oklch(0.29 0.055 208);
+  --color-deep-2: oklch(0.41 0.085 190);
+  --color-highlight: oklch(0.78 0.145 68);
+  --color-highlight-foreground: oklch(0.28 0.06 55);
+  --color-success: oklch(0.5 0.115 155);
+  --color-muted: oklch(0.945 0.013 88);
+  --color-muted-foreground: oklch(0.48 0.028 220);
+  --color-destructive: oklch(0.54 0.19 27);
+  --color-border: oklch(0.905 0.016 88);
   --color-input: oklch(0.875 0.02 88);
   --color-ring: oklch(0.52 0.11 190);
+  --shadow-soft: 0 1px 2px oklch(0.29 0.055 208 / 0.05), 0 8px 24px -12px oklch(0.29 0.055 208 / 0.18);
+  --animate-belir: belir 0.3s ease-out;
+  @keyframes belir { from { opacity: 0; transform: translateY(6px); } }
 }
 
 @layer base {
   * { @apply border-border; }
-  body { @apply bg-background text-foreground antialiased; }
+  body { @apply bg-background text-foreground font-sans antialiased; }
+  h1, h2, h3 { @apply font-display; }
+  summary { @apply list-none; }
+  summary::-webkit-details-marker { display: none; }
+  button, summary, select { cursor: pointer; }
+}
+
+/* Koyu başlık alanı: üst çubuk, karşılama ve giriş ekranı. */
+@utility koyu-zemin {
+  color: oklch(0.985 0.012 90);
+  background:
+    radial-gradient(40rem 20rem at 95% -20%, oklch(0.78 0.145 68 / 0.28), transparent 65%),
+    radial-gradient(30rem 18rem at 0% 120%, oklch(0.62 0.12 180 / 0.35), transparent 70%),
+    linear-gradient(110deg, var(--color-deep), var(--color-deep-2));
+}
+@utility kaydirma-gizli {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }

@@ -1,7 +1,8 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { ChartNoAxesColumnIncreasing, Plus } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Card, Hata } from "@/components/ui/card";
+import { Bos, Card, Etiket, Hata, Yukleniyor } from "@/components/ui/card";
 import type { Ogrenci } from "@/features/ogrenciler/sinavlar";
 import { netHesapla } from "@/lib/net";
 import { supabase } from "@/lib/supabase";
@@ -9,7 +10,10 @@ import { tarihYaz } from "@/lib/tarih";
 import { hataMetni } from "@/lib/utils";
 import { bolumAdi, TUR_ADI } from "./bolumler";
 import { DenemeFormu } from "./DenemeFormu";
+import { DenemeTakvimi } from "./DenemeTakvimi";
+import { NetGrafigi } from "./NetGrafigi";
 import { denemeNeti, netFarki, netYaz, type Deneme } from "./sonuc";
+import { useDenemeler } from "./useDenemeler";
 
 /** koc: hepsini düzenler. Öğrenci yalnızca kendi girdiği denemeleri düzenler. */
 export function Denemeler({ ogrenci, koc }: { ogrenci: Ogrenci; koc: boolean }) {
@@ -18,16 +22,7 @@ export function Denemeler({ ogrenci, koc }: { ogrenci: Ogrenci; koc: boolean }) 
   const [form, setForm] = useState<{ deneme: Deneme | null } | null>(null);
   const [silinecek, setSilinecek] = useState<string | null>(null);
 
-  const denemeler = useQuery({
-    queryKey,
-    queryFn: async () => {
-      const { data, error } = await supabase.from("exams")
-        .select("id, kind, name, exam_date, correct, wrong, total, note, entered_by_student, exam_sections(section_key, correct, wrong)")
-        .eq("student_id", ogrenci.id).order("exam_date", { ascending: false }).order("created_at", { ascending: false });
-      if (error) throw error;
-      return data as Deneme[];
-    },
-  });
+  const denemeler = useDenemeler(ogrenci.id);
   const sil = useMutation({
     mutationFn: async (id: string) => {
       const { error } = await supabase.from("exams").delete().eq("id", id);
@@ -41,11 +36,13 @@ export function Denemeler({ ogrenci, koc }: { ogrenci: Ogrenci; koc: boolean }) 
   const liste = denemeler.data ?? [];
 
   return (
-    <Card title="Denemeler">
-      <Button className="mb-3" onClick={() => setForm({ deneme: null })}>Deneme ekle</Button>
+    <div className="grid gap-4">
+    <NetGrafigi liste={liste} />
+    <DenemeTakvimi ogrenci={ogrenci} koc={koc} denemeler={liste} />
+    <Card title="Deneme sonuçları" icon={ChartNoAxesColumnIncreasing} action={<Button onClick={() => setForm({ deneme: null })}><Plus /> Ekle</Button>}>
       {hata && <Hata>{hataMetni(hata)}</Hata>}
-      {denemeler.isPending && <p>Yükleniyor…</p>}
-      {denemeler.isSuccess && liste.length === 0 && <p className="text-sm text-muted-foreground">Henüz deneme girilmedi.</p>}
+      {denemeler.isPending && <Yukleniyor />}
+      {denemeler.isSuccess && liste.length === 0 && <Bos>Henüz deneme girilmedi.</Bos>}
       <ul className="divide-y">
         {liste.map((d, i) => {
           const fark = netFarki(liste, i);
@@ -53,10 +50,10 @@ export function Denemeler({ ogrenci, koc }: { ogrenci: Ogrenci; koc: boolean }) 
             <li key={d.id} className="py-3">
               <details>
                 <summary className="flex cursor-pointer items-center justify-between gap-3">
-                  <span><span className="font-medium">{d.name}</span><span className="block text-sm text-muted-foreground">{TUR_ADI[d.kind]} · {tarihYaz(d.exam_date)}</span></span>
+                  <span className="min-w-0"><span className="font-semibold">{d.name}</span><span className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground"><Etiket renk="ana">{TUR_ADI[d.kind]}</Etiket>{tarihYaz(d.exam_date)}</span></span>
                   <span className="shrink-0 text-right">
-                    <span className="font-semibold">{netYaz(denemeNeti(d))} net</span>
-                    {fark !== null && <span className="block text-sm text-muted-foreground">öncekine göre {fark > 0 ? "+" : ""}{netYaz(fark)}</span>}
+                    <span className="font-display text-lg font-bold">{netYaz(denemeNeti(d))} <span className="text-sm font-semibold">net</span></span>
+                    {fark !== null && <span className={`block text-xs font-semibold ${fark > 0 ? "text-success" : fark < 0 ? "text-destructive" : "text-muted-foreground"}`} title="Aynı türdeki önceki denemeye göre">{fark > 0 ? "▲ +" : fark < 0 ? "▼ " : ""}{netYaz(fark)}</span>}
                   </span>
                 </summary>
                 <ul className="mt-3 grid gap-1 text-sm">
@@ -82,5 +79,6 @@ export function Denemeler({ ogrenci, koc }: { ogrenci: Ogrenci; koc: boolean }) 
         })}
       </ul>
     </Card>
+    </div>
   );
 }

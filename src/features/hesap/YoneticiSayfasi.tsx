@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, Hata } from "@/components/ui/card";
+import { Avatar, Bos, Card, Etiket, Hata, Yukleniyor } from "@/components/ui/card";
 import { supabase } from "@/lib/supabase";
 import { hataMetni } from "@/lib/utils";
 
@@ -26,14 +27,14 @@ export function YoneticiSayfasi() {
   const hata = koclar.error ?? degistir.error;
 
   return (
-    <Card title="Koçlar">
+    <Card title="Koçlar" icon={ShieldCheck} alt="Koç başvurularını onayla ya da yetkisini kaldır">
       {hata && <Hata>{hataMetni(hata)}</Hata>}
-      {koclar.isPending && <p>Yükleniyor…</p>}
-      {koclar.data?.length === 0 && <p className="text-sm text-muted-foreground">Henüz koç başvurusu yok.</p>}
+      {koclar.isPending && <Yukleniyor />}
+      {koclar.data?.length === 0 && <Bos>Henüz koç başvurusu yok.</Bos>}
       <ul className="divide-y">
         {koclar.data?.map((k) => (
           <li key={k.user_id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-            <div><p className="font-medium">{k.display_name}</p><p className="text-sm text-muted-foreground">{DURUM[k.status]}</p></div>
+            <div className="flex min-w-0 flex-1 items-center gap-3"><Avatar ad={k.display_name} /><p className="font-semibold">{k.display_name}</p><Etiket renk={k.status === "approved" ? "iyi" : k.status === "pending" ? "vurgu" : "kotu"}>{DURUM[k.status]}</Etiket></div>
             <div className="flex gap-2">
               {k.status !== "approved" && <Button disabled={degistir.isPending} onClick={() => degistir.mutate({ id: k.user_id, status: "approved" })}>Onayla</Button>}
               {k.status !== "rejected" && <Button variant="outline" disabled={degistir.isPending} onClick={() => degistir.mutate({ id: k.user_id, status: "rejected" })}>{k.status === "approved" ? "Yetkiyi kaldır" : "Reddet"}</Button>}

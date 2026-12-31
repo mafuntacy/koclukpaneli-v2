@@ -1,13 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Copy, Plus } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Card, Hata } from "@/components/ui/card";
+import { Bos, Card, Etiket, Hata, Ilerleme, Yukleniyor } from "@/components/ui/card";
 import { Field, Input, Select } from "@/components/ui/field";
 import { SilDugmesi } from "@/components/ui/sil";
 import type { Ogrenci } from "@/features/ogrenciler/sinavlar";
 import { supabase } from "@/lib/supabase";
 import { bugun, gunAyYaz, gunEkle, gunYaz, haftaBasi } from "@/lib/tarih";
-import { hataMetni } from "@/lib/utils";
+import { cn, hataMetni } from "@/lib/utils";
 import { GorevFormu, PlanFormu } from "./formlar";
 import { acilacakPlan, gorevOzeti, sayiYaDaBos, sonucYaz, type Gorev, type Plan } from "./program";
 
@@ -77,7 +78,7 @@ export function Program({ ogrenci, koc }: { ogrenci: Ogrenci; koc: boolean }) {
     onSuccess: async () => { await yenile(); setHafta(gunEkle(pazartesi, 7)); },
   });
 
-  if (planlar.isPending) return <p>Yükleniyor…</p>;
+  if (planlar.isPending) return <Yukleniyor />;
   if (planlar.error) return <Hata>{hataMetni(planlar.error)}</Hata>;
   if (form?.tur === "plan")
     return <PlanFormu ogrenci={ogrenci} plan={form.plan} kapat={() => setForm(null)}
@@ -87,9 +88,9 @@ export function Program({ ogrenci, koc }: { ogrenci: Ogrenci; koc: boolean }) {
       bitti={async () => { await yenile(); setForm(null); }} />;
   if (!plan)
     return (
-      <Card title="Program">
-        <p className="mb-3 text-sm text-muted-foreground">{koc ? "Bu öğrencinin henüz programı yok." : "Koçun henüz program hazırlamadı."}</p>
-        {koc && <Button onClick={() => setForm({ tur: "plan", plan: null })}>Program oluştur</Button>}
+      <Card title="Program" icon={CalendarDays}>
+        <Bos>{koc ? "Bu öğrencinin henüz programı yok." : "Koçun henüz program hazırlamadı."}</Bos>
+        {koc && <Button className="mt-3" onClick={() => setForm({ tur: "plan", plan: null })}>Program oluştur</Button>}
       </Card>
     );
 
@@ -102,10 +103,9 @@ export function Program({ ogrenci, koc }: { ogrenci: Ogrenci; koc: boolean }) {
   const gec = (h: string | null) => { kopyala.reset(); setHafta(h); };
 
   return (
-    <Card title={plan.title}>
-      <p className="text-sm text-muted-foreground">{gunAyYaz(plan.start_date)} ile {gunAyYaz(plan.end_date)} arası</p>
+    <Card title={plan.title} icon={CalendarDays} alt={`${gunAyYaz(plan.start_date)} ile ${gunAyYaz(plan.end_date)} arası`}>
       {planlar.data.length > 1 && (
-        <div className="mt-3">
+        <div>
           <Field label="Program">
             <Select value={plan.id} onChange={(e) => { setSecili(e.target.value); gec(null); }}>
               {planlar.data.map((p) => <option key={p.id} value={p.id}>{p.title} ({gunAyYaz(p.start_date)})</option>)}
@@ -115,32 +115,32 @@ export function Program({ ogrenci, koc }: { ogrenci: Ogrenci; koc: boolean }) {
       )}
       {koc && (
         <div className="mt-3 flex flex-wrap gap-2">
-          <Button onClick={() => setForm({ tur: "plan", plan: null })}>Yeni program</Button>
+          <Button onClick={() => setForm({ tur: "plan", plan: null })}><Plus /> Yeni program</Button>
           <Button variant="outline" onClick={() => setForm({ tur: "plan", plan })}>Programı düzenle</Button>
           <SilDugmesi key={plan.id} ad="Programı sil" bekliyor={planSil.isPending} sil={() => planSil.mutate(plan.id)} />
         </div>
       )}
 
-      <div className="mt-4 flex items-center justify-between gap-2 border-t pt-4">
-        <Button variant="outline" aria-label="Önceki hafta" onClick={() => gec(gunEkle(pazartesi, -7))}>←</Button>
-        <p className="text-center text-sm font-medium">{gunAyYaz(pazartesi)} - {gunAyYaz(pazar)}</p>
-        <Button variant="outline" aria-label="Sonraki hafta" onClick={() => gec(gunEkle(pazartesi, 7))}>→</Button>
+      <div className="mt-4 flex items-center justify-between gap-2 rounded-2xl bg-muted/60 p-1.5">
+        <Button variant="outline" size="icon" aria-label="Önceki hafta" onClick={() => gec(gunEkle(pazartesi, -7))}><ChevronLeft /></Button>
+        <p className="font-display text-center font-bold">{gunAyYaz(pazartesi)} - {gunAyYaz(pazar)}</p>
+        <Button variant="outline" size="icon" aria-label="Sonraki hafta" onClick={() => gec(gunEkle(pazartesi, 7))}><ChevronRight /></Button>
       </div>
       {pazartesi !== haftaBasi(bugun()) && <Button variant="ghost" className="mt-1 w-full" onClick={() => gec(haftaBasi(bugun()))}>Bu haftaya dön</Button>}
       {hata && <Hata>{hataMetni(hata)}</Hata>}
-      {gorevler.isPending && <p className="py-3 text-sm">Yükleniyor…</p>}
+      {gorevler.isPending && <div className="mt-4"><Yukleniyor /></div>}
       {gorevler.isSuccess && liste.length > 0 && (
         <>
           <p className="mt-3 mb-2 text-sm text-muted-foreground">{liste.length} görevden {biten} tanesi tamamlandı{cozulen > 0 && `, ${cozulen} soru çözüldü`}.</p>
-          <progress className="h-2 w-full accent-primary" value={biten} max={liste.length} aria-label="Tamamlanan görevler" />
+          <Ilerleme deger={biten} en={liste.length} ad="Tamamlanan görevler" />
         </>
       )}
-      {gorevler.isSuccess && gunler.length === 0 && <p className="py-3 text-sm text-muted-foreground">Bu hafta görev yok.</p>}
+      {gorevler.isSuccess && gunler.length === 0 && <div className="mt-4"><Bos>Bu hafta görev yok.</Bos></div>}
       {gorevler.isSuccess && gunler.map((gun) => (
-        <section key={gun} className="mt-4">
+        <section key={gun} className={cn("mt-3 rounded-2xl border px-4 py-2", gun === bugun() && "border-primary/50 bg-primary/5")}>
           <div className="flex items-center justify-between gap-2">
-            <h3 className="font-semibold">{gunYaz(gun)}{gun === bugun() && <span className="ml-2 text-sm font-normal text-primary">Bugün</span>}</h3>
-            {koc && <Button variant="ghost" aria-label={`${gunYaz(gun)} için görev ekle`} onClick={() => setForm({ tur: "gorev", gorev: null, gun })}>+ Görev</Button>}
+            <h3 className="py-1.5 font-bold">{gunYaz(gun)}{gun === bugun() && <Etiket renk="ana" className="ml-2">Bugün</Etiket>}</h3>
+            {koc && <Button variant="ghost" aria-label={`${gunYaz(gun)} için görev ekle`} onClick={() => setForm({ tur: "gorev", gorev: null, gun })}><Plus /> Görev</Button>}
           </div>
           <ul className="divide-y">
             {liste.filter((g) => g.task_date === gun).map((g) => (
@@ -152,7 +152,7 @@ export function Program({ ogrenci, koc }: { ogrenci: Ogrenci; koc: boolean }) {
         </section>
       ))}
       {koc && liste.length > 0 && (
-        <Button variant="outline" className="mt-4 w-full" disabled={kopyala.isPending} onClick={() => kopyala.mutate()}>Bu haftayı sonraki haftaya kopyala</Button>
+        <Button variant="outline" className="mt-4 w-full" disabled={kopyala.isPending} onClick={() => kopyala.mutate()}><Copy /> Bu haftayı sonraki haftaya kopyala</Button>
       )}
     </Card>
   );
@@ -161,7 +161,7 @@ export function Program({ ogrenci, koc }: { ogrenci: Ogrenci; koc: boolean }) {
 function GorevMetni({ gorev: g }: { gorev: Gorev }) {
   return (
     <>
-      <span className="block font-medium">{g.subject}: {g.topic}</span>
+      <span className="block font-semibold">{g.subject}: {g.topic}</span>
       {gorevOzeti(g) && <span className="block text-sm text-muted-foreground">{gorevOzeti(g)}</span>}
       {g.note && <span className="block text-sm">Not: {g.note}</span>}
       {sonucYaz(g) && <span className="block text-sm text-primary">{sonucYaz(g)}</span>}
@@ -181,7 +181,7 @@ function KocGorevi({ gorev, duzenle, yenile }: { gorev: Gorev; duzenle: () => vo
     <details>
       <summary className="flex cursor-pointer items-start justify-between gap-3">
         <span><GorevMetni gorev={gorev} /></span>
-        <span className={`shrink-0 text-sm ${gorev.completed ? "font-medium text-primary" : "text-muted-foreground"}`}>{gorev.completed ? "Tamamlandı" : "Bekliyor"} <span aria-hidden>▾</span></span>
+        <Etiket renk={gorev.completed ? "iyi" : "notr"}>{gorev.completed ? "Tamamlandı" : "Bekliyor"} <ChevronDown aria-hidden /></Etiket>
       </summary>
       {sil.error && <Hata>{hataMetni(sil.error)}</Hata>}
       <div className="mt-2 flex flex-wrap gap-2">
@@ -204,7 +204,7 @@ function OgrenciGorevi({ gorev, yenile }: { gorev: Gorev; yenile: () => Promise<
   return (
     <div>
       <label className="flex cursor-pointer items-start gap-3">
-        <input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-primary" checked={gorev.completed} disabled={kaydet.isPending}
+        <input type="checkbox" className="mt-0.5 size-6 shrink-0 accent-primary" checked={gorev.completed} disabled={kaydet.isPending}
           onChange={(e) => kaydet.mutate({ tamam: e.target.checked, soru: gorev.solved || null, dakika: gorev.minutes || null })} />
         <span><GorevMetni gorev={gorev} /></span>
       </label>

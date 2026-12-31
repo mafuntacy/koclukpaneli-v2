@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Users } from "lucide-react";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, Hata } from "@/components/ui/card";
 import { Input } from "@/components/ui/field";
 import { supabase } from "@/lib/supabase";
@@ -34,7 +35,7 @@ export function VeliBaglantisi({ ogrenciId }: { ogrenciId: string }) {
   const hata = error ?? islem.error;
 
   return (
-    <Card title="Veli bağlantısı">
+    <Card title="Veli bağlantısı" icon={Users}>
       <p className="mb-3 text-sm text-muted-foreground">Veli, giriş yapmadan haftalık görevleri, ödevleri ve son deneme netlerini görür. Notların ve telefon bilgileri görünmez.</p>
       {hata && <Hata>{hataMetni(hata)}</Hata>}
       {!isPending && !error && !adres && <Button disabled={islem.isPending} onClick={() => islem.mutate("ac")}>Bağlantı oluştur</Button>}
@@ -43,7 +44,7 @@ export function VeliBaglantisi({ ogrenciId }: { ogrenciId: string }) {
           <Input readOnly aria-label="Veli bağlantısı adresi" value={adres} onFocus={(e) => e.target.select()} />
           <div className="flex flex-wrap gap-2">
             <Button onClick={() => navigator.clipboard.writeText(adres).then(() => setKopyalandi(true), () => setKopyalandi(false))}>{kopyalandi ? "Kopyalandı" : "Kopyala"}</Button>
-            <a className="inline-flex h-10 items-center rounded-md border bg-card px-4 text-sm font-medium hover:bg-muted" target="_blank" rel="noreferrer"
+            <a className={buttonVariants({ variant: "outline" })} target="_blank" rel="noreferrer"
               href={`https://wa.me/?text=${encodeURIComponent(`Öğrencimizin haftalık çalışma özeti: ${adres}`)}`}>WhatsApp ile gönder</a>
             <Button variant="ghost" onClick={() => setSor("yenile")}>Yenile</Button>
             <Button variant="ghost" onClick={() => setSor("kapat")}>Kapat</Button>

@@ -1,8 +1,11 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { LogOut } from "lucide-react";
 import type { ReactNode } from "react";
 import { BrowserRouter, Link, Navigate, NavLink, Outlet, Route, Routes } from "react-router";
 import { Button } from "@/components/ui/button";
-import { Card, Hata } from "@/components/ui/card";
+import { Card, Hata, Yukleniyor } from "@/components/ui/card";
+import { Logo } from "@/components/ui/logo";
+import { Zil } from "@/features/bildirim/Zil";
 import { BaslangicSayfasi } from "@/features/hesap/BaslangicSayfasi";
 import { GirisSayfasi } from "@/features/hesap/GirisSayfasi";
 import { anaSayfa, OturumProvider, useHesap, useOturum, type Hesap } from "@/features/hesap/oturum";
@@ -14,32 +17,34 @@ import { OgrenciDetaySayfasi } from "@/features/ogrenciler/OgrenciDetaySayfasi";
 import { OgrenciSayfasi } from "@/features/ogrenciler/OgrenciSayfasi";
 import { VeliSayfasi } from "@/features/veli/VeliSayfasi";
 import { supabase, supabaseHazir } from "@/lib/supabase";
-import { hataMetni } from "@/lib/utils";
+import { cn, hataMetni } from "@/lib/utils";
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, retry: 1 } } });
 
-const Orta = ({ children }: { children: ReactNode }) => <main className="mx-auto max-w-md p-8">{children}</main>;
+const Orta = ({ children }: { children: ReactNode }) => <main className="mx-auto max-w-md p-6 sm:p-8">{children}</main>;
 
 /** Giriş yapılmış alanın çerçevesi. */
 function Cerceve() {
   const { session, yukleniyor } = useOturum();
   const hesap = useHesap();
-  if (yukleniyor) return <Orta>Yükleniyor…</Orta>;
+  if (yukleniyor) return <Orta><Yukleniyor /></Orta>;
   if (!session) return <Navigate to="/giris" replace />;
   if (hesap.error) return <Orta><Hata>{hataMetni(hesap.error)}</Hata><Button className="mt-4" onClick={() => hesap.refetch()}>Tekrar dene</Button></Orta>;
-  if (!hesap.data) return <Orta>Yükleniyor…</Orta>;
-  const baglanti = ({ isActive }: { isActive: boolean }) => (isActive ? "font-semibold text-primary" : "text-muted-foreground");
+  if (!hesap.data) return <Orta><Yukleniyor /></Orta>;
+  const baglanti = ({ isActive }: { isActive: boolean }) => cn("rounded-xl px-3 py-2 font-semibold transition-colors", isActive ? "bg-white/15" : "opacity-80 hover:bg-white/10 hover:opacity-100");
+  const { koc, yonetici } = hesap.data;
   return (
     <>
-      <header className="border-b bg-card">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-4 px-4 py-3 text-sm">
-          <Link to="/" className="mr-auto text-base font-bold">Koçluk Paneli</Link>
-          {hesap.data.koc?.status === "approved" && <NavLink to="/koc" className={baglanti}>Öğrencilerim</NavLink>}
-          {hesap.data.yonetici && <NavLink to="/yonetici" className={baglanti}>Yönetim</NavLink>}
-          <Button variant="ghost" onClick={() => supabase.auth.signOut()}>Çıkış</Button>
+      <header className="koyu-zemin sticky top-0 z-40 shadow-md">
+        <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-2.5 text-sm">
+          <Link to="/" className="mr-auto rounded-xl" aria-label="Ana sayfa"><Logo className={yonetici && koc ? "max-sm:text-[0px]" : undefined} /></Link>
+          {koc?.status === "approved" && <NavLink to="/koc" className={baglanti}>Öğrencilerim</NavLink>}
+          {yonetici && <NavLink to="/yonetici" className={baglanti}>Yönetim</NavLink>}
+          <Zil uid={session.user.id} />
+          <Button size="icon" className="bg-white/10 shadow-none hover:bg-white/20" aria-label="Çıkış yap" title="Çıkış yap" onClick={() => supabase.auth.signOut()}><LogOut /></Button>
         </div>
       </header>
-      <main className="mx-auto max-w-5xl p-4 py-6"><Outlet /></main>
+      <main className="mx-auto max-w-6xl p-3 py-4 sm:p-4 sm:py-6"><Outlet /></main>
     </>
   );
 }

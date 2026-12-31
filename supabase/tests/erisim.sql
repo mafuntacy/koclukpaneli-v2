@@ -121,5 +121,65 @@ update public.parent_links set token = gen_random_uuid();
 reset role; set role anon;
 select pg_temp.beklenen('yenilenince eski bağlantı çalışmaz', public.parent_summary(:'v1') is null);
 select pg_temp.reddedilir('girişsiz erişim yok', 'select * from public.students');
+-- Öğrenci ekranı
+reset role; set role authenticated;
+select pg_temp.login(:'koc1');
+insert into public.exam_schedule(student_id, exam_date, kind, name) values (:'s1', current_date - 1, 'TYT', 'Takvim');
+select id as es1 from public.exam_schedule \gset
+insert into public.homework(student_id, subject, topic, due_date) values (:'s1', 'Mat', 'Yarın', (now() at time zone 'Europe/Istanbul')::date + 1);
+select pg_temp.reddedilir('koç ölçülen rozeti elle veremez', format('insert into public.student_badges(student_id,badge_id) values (%L,''q100'')', :'s1'));
+insert into public.student_badges(student_id, badge_id) values (:'s1', 'class_messi');
+insert into public.students(coach_id, full_name, exam_type) values (:'koc1', 'Ayşe Kaya', 'EA'), (:'koc1', 'Başka Alan', 'SAY');
+select pg_temp.login(:'ogr1');
+select pg_temp.beklenen('ödev ve özel rozet bildirimi gelir', (select count(*) filter (where kind = 'odev') >= 1 and count(*) filter (where kind = 'rozet') = 1 from public.notifications));
+select public.student_checkin() as yeni \gset
+select pg_temp.beklenen('ilk girişte rozetler kazanılır', :'yeni'::jsonb @> '[{"id":"first_task"},{"id":"first_exam"},{"id":"first_hw"}]' and not :'yeni'::jsonb @> '[{"id":"q100"}]');
+select pg_temp.beklenen('ikinci çağrı yeni rozet vermez', public.student_checkin() = '[]'::jsonb);
+select pg_temp.beklenen('sayılar doğru', public.student_stats(:'s1') @> '{"streak":1,"solved":50,"minutes":65,"tasks_done":1,"homework_done":1,"homework_full":1,"exams":1}');
+select pg_temp.reddedilir('öğrenci kendine rozet veremez', format('insert into public.student_badges(student_id,badge_id) values (%L,''class_diva'')', :'s1'));
+select pg_temp.reddedilir('dönem dışında başvurdum denemez', format('insert into public.exam_applications(student_id) values (%L)', :'s1'));
+select pg_temp.reddedilir('öğrenci giriş günü ekleyemez', format('insert into public.student_login_days values (%L,current_date-5)', :'s1'));
+select pg_temp.reddedilir('iç fonksiyonlar çağrılamaz', format('select public.notify_user(%L,''x'',''x'',''x'',''x'',''x'')', :'ogr1'));
+insert into public.vocabulary(student_id, word, meaning) values (:'s1', 'Abandon', 'terk etmek');
+select pg_temp.reddedilir('aynı kelime iki kez eklenmez', format('insert into public.vocabulary(student_id,word,meaning) values (%L,'' abandon '',''x'')', :'s1'));
+select pg_temp.reddedilir('kelime seviyesi elle yazılamaz', 'update public.vocabulary set level = 5');
+select id as k1 from public.vocabulary \gset
+select public.review_word(:'k1', true), public.review_word(:'k1', true);
+select pg_temp.beklenen('kelime günde bir kez ilerler', (select level = 2 and next_review = (now() at time zone 'Europe/Istanbul')::date + 3 from public.vocabulary)
+  and (select count(*) = 1 from public.vocabulary_reviews));
+select public.mark_scheduled_exam(:'es1', true);
+select pg_temp.beklenen('takvimdeki deneme işaretlenir', (select marked_solved from public.exam_schedule));
+select pg_temp.beklenen('ligde yalnız kendi sınıfı var, başkasının kimliği yok', (select count(*) = 2 and count(student_id) = 0 and bool_or(mine and place = 1 and vocab = 1.7) from public.league(:'s1')));
+update public.notifications set read_at = now();
+select pg_temp.beklenen('okundu işaretlenir', (select bool_and(read_at is not null) from public.notifications));
+select pg_temp.login(:'ogr2');
+select pg_temp.beklenen('başkasının bildirimi, kelimesi, rozeti görünmez', (select count(*) from public.notifications) + (select count(*) from public.vocabulary) + (select count(*) from public.student_badges) = 0);
+select pg_temp.reddedilir('başkasının ligi görünmez', format('select * from public.league(%L)', :'s1'));
+select pg_temp.reddedilir('başkasının sayıları görünmez', format('select public.student_stats(%L)', :'s1'));
+select pg_temp.reddedilir('başkasının kelimesi tekrar edilemez', format('select public.review_word(%L,true)', :'k1'));
+select pg_temp.login(:'koc1');
+select pg_temp.beklenen('koça rozet bildirimi gider', (select count(*) = 1 from public.notifications where kind = 'rozet'));
+select pg_temp.beklenen('koç kendi öğrencilerinin durumunu görür', (select count(*) = 3 and max(last_login) is not null from public.coach_overview()));
+update public.topic_progress set status = 'mastered';
+select pg_temp.login(:'koc2');
+select pg_temp.beklenen('başka koçun listesi boş', (select count(*) = 0 from public.coach_overview()));
+select pg_temp.reddedilir('koç öğrenci yerine tekrar edemez', 'select public.review_topic(''TYT|turkce|Paragraf'')');
+select pg_temp.login(:'ogr1');
+select public.review_topic('TYT|turkce|Paragraf');
+select pg_temp.beklenen('konu tekrarı sayılır', (select reviews = 1 from public.topic_progress));
+select pg_temp.login(:'koc1');
+update public.students set league_hidden = true where full_name = 'Ayşe Kaya';
+select pg_temp.beklenen('gizlenen öğrenci ligde yok, koç kimliği görür', (select count(*) = 1 and count(student_id) = 1 from public.league(:'s1', current_date)));
+reset role;
+update public.exam_calendar set starts_at = now() - interval '1 day', ends_at = now() + interval '3 days', year = public.yks_year(null) where key = 'YKS_BASVURU';
+select public.daily_reminders(), public.daily_reminders();
+select pg_temp.beklenen('günlük hatırlatma bir kez gider', (select count(*) filter (where ref like 'odev-gun:%') >= 1 and count(*) filter (where kind = 'basvuru') = 1 from public.notifications where user_id = :'ogr1'));
+set role authenticated;
+select pg_temp.login(:'ogr1');
+insert into public.exam_applications(student_id) values (:'s1');
+select pg_temp.beklenen('dönem içinde başvurdum denir', (select count(*) = 1 from public.exam_applications));
+reset role; set role anon;
+select pg_temp.reddedilir('girişsiz lig okunamaz', format('select * from public.league(%L)', :'s1'));
+select pg_temp.reddedilir('girişsiz bildirim okunamaz', 'select * from public.notifications');
 reset role;
 \echo TÜM ERİŞİM TESTLERİ GEÇTİ

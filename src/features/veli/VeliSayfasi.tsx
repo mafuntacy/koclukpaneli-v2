@@ -1,8 +1,10 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { BookOpenCheck, CalendarCheck2, CalendarDays, ChartNoAxesColumnIncreasing, ChevronLeft, ChevronRight, ListChecks } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router";
 import { Button } from "@/components/ui/button";
-import { Card, Hata } from "@/components/ui/card";
+import { Bos, Card, Etiket, Hata, Sayi, Yukleniyor } from "@/components/ui/card";
+import { Logo } from "@/components/ui/logo";
 import { TUR_ADI } from "@/features/denemeler/bolumler";
 import { denemeNeti, netYaz, type Deneme } from "@/features/denemeler/sonuc";
 import { sinavAdi } from "@/features/ogrenciler/sinavlar";
@@ -39,7 +41,7 @@ export function VeliSayfasi() {
     },
   });
 
-  if (gecerli && isPending) return <Cerceve><p>Yükleniyor…</p></Cerceve>;
+  if (gecerli && isPending) return <Cerceve><Yukleniyor /></Cerceve>;
   if (error) return <Cerceve><Hata>{hataMetni(error)}</Hata></Cerceve>;
   if (!data) return <Cerceve><Card title="Bağlantı geçerli değil"><p className="text-sm">Bu bağlantı kapatılmış ya da yenilenmiş olabilir. Koçtan yeni bağlantı iste.</p></Card></Cerceve>;
 
@@ -49,22 +51,22 @@ export function VeliSayfasi() {
   const gunler = [...new Set(data.tasks.map((g) => g.date))];
   return (
     <Cerceve>
-      <div>
-        <h1 className="text-xl font-bold">{data.full_name}</h1>
-        <p className="text-sm text-muted-foreground">{sinavAdi(data.exam_type)} · Veli özeti</p>
+      <div className="koyu-zemin rounded-3xl p-5 shadow-soft">
+        <p className="text-sm opacity-80">{sinavAdi(data.exam_type)}, veli özeti</p>
+        <h1 className="text-2xl font-extrabold">{data.full_name}</h1>
       </div>
-      <div className="flex items-center justify-between gap-2">
-        <Button variant="outline" aria-label="Önceki hafta" onClick={() => setHafta(gunEkle(hafta, -7))}>←</Button>
-        <p className="text-sm font-medium">{gunAyYaz(hafta)} - {gunAyYaz(gunEkle(hafta, 6))}</p>
-        <Button variant="outline" aria-label="Sonraki hafta" disabled={hafta >= haftaBasi(bugun())} onClick={() => setHafta(gunEkle(hafta, 7))}>→</Button>
+      <div className="flex items-center justify-between gap-2 rounded-2xl border bg-card p-1.5 shadow-soft">
+        <Button variant="outline" size="icon" aria-label="Önceki hafta" onClick={() => setHafta(gunEkle(hafta, -7))}><ChevronLeft /></Button>
+        <p className="font-display font-bold">{gunAyYaz(hafta)} - {gunAyYaz(gunEkle(hafta, 6))}</p>
+        <Button variant="outline" size="icon" aria-label="Sonraki hafta" disabled={hafta >= haftaBasi(bugun())} onClick={() => setHafta(gunEkle(hafta, 7))}><ChevronRight /></Button>
       </div>
-      <div className="grid grid-cols-3 gap-2 text-center">
-        <Sayi deger={`${biten}/${data.tasks.length}`} ad="görev tamam" />
-        <Sayi deger={String(soru)} ad="soru çözüldü" />
-        <Sayi deger={`${teslim}/${data.homework.length}`} ad="ödev teslim" />
+      <div className="grid grid-cols-3 gap-2">
+        <Sayi icon={CalendarCheck2} renk="iyi" deger={`${biten}/${data.tasks.length}`} ad="görev tamam" />
+        <Sayi icon={ListChecks} deger={soru} ad="soru çözüldü" />
+        <Sayi icon={BookOpenCheck} renk="vurgu" deger={`${teslim}/${data.homework.length}`} ad="ödev teslim" />
       </div>
-      <Card title="Haftalık görevler">
-        {data.tasks.length === 0 && <p className="text-sm text-muted-foreground">Bu hafta görev yok.</p>}
+      <Card title="Haftalık görevler" icon={CalendarDays}>
+        {data.tasks.length === 0 && <Bos>Bu hafta görev yok.</Bos>}
         {gunler.map((gun) => (
           <section key={gun} className="mt-3 first-of-type:mt-0">
             <h3 className="text-sm font-semibold">{gunYaz(gun)}</h3>
@@ -76,8 +78,8 @@ export function VeliSayfasi() {
           </section>
         ))}
       </Card>
-      <Card title="Bu hafta teslim edilecek ödevler">
-        {data.homework.length === 0 && <p className="text-sm text-muted-foreground">Bu hafta teslim günü olan ödev yok.</p>}
+      <Card title="Bu haftanın ödevleri" icon={BookOpenCheck}>
+        {data.homework.length === 0 && <Bos>Bu hafta teslim günü olan ödev yok.</Bos>}
         <ul>
           {data.homework.map((o, i) => (
             <Satir key={i} ad={`${o.subject}: ${o.topic}`} tamam={o.submitted}
@@ -86,8 +88,8 @@ export function VeliSayfasi() {
           ))}
         </ul>
       </Card>
-      <Card title="Son denemeler">
-        {data.exams.length === 0 && <p className="text-sm text-muted-foreground">Henüz deneme girilmedi.</p>}
+      <Card title="Son denemeler" icon={ChartNoAxesColumnIncreasing}>
+        {data.exams.length === 0 && <Bos>Henüz deneme girilmedi.</Bos>}
         <ul>
           {data.exams.map((d, i) => (
             <li key={i} className="flex items-start justify-between gap-3 py-2 text-sm">
@@ -103,14 +105,11 @@ export function VeliSayfasi() {
 }
 
 const Cerceve = ({ children }: { children: ReactNode }) => (
-  <main className="mx-auto grid max-w-xl gap-4 p-4 py-6"><p className="text-sm font-bold">Koçluk Paneli</p>{children}</main>
-);
-const Sayi = ({ deger, ad }: { deger: string; ad: string }) => (
-  <div className="rounded-xl border bg-card p-3"><p className="text-xl font-bold">{deger}</p><p className="text-xs text-muted-foreground">{ad}</p></div>
+  <main className="mx-auto grid max-w-xl gap-4 p-4 py-6"><Logo />{children}</main>
 );
 const Satir = ({ ad, alt, durum, tamam }: { ad: string; alt: string; durum: string; tamam: boolean }) => (
   <li className="flex items-start justify-between gap-3 py-2 text-sm">
     <span>{ad}{alt && <span className="block text-muted-foreground">{alt}</span>}</span>
-    <span className={`shrink-0 ${tamam ? "font-medium text-primary" : "text-muted-foreground"}`}>{durum}</span>
+    <Etiket renk={tamam ? "iyi" : durum === "Bekliyor" ? "notr" : "kotu"}>{durum}</Etiket>
   </li>
 );

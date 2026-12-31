@@ -23,6 +23,7 @@ export const GizlilikSayfasi = () => (
       <ul className="grid list-disc gap-1 pl-5">
         <li>Hesap bilgileri: ad, e-posta adresi ve parolanın geri çevrilemeyen özeti.</li>
         <li>Eğitim bilgileri: sınıf, hazırlanılan sınav, hedefler, konu durumu, deneme sonuçları, program ve ödevler.</li>
+        <li>Kullanım bilgileri: siteye girilen günler, eklenen kelimeler, kazanılan rozetler, YKS başvuru işareti ve bildirimler.</li>
         <li>Koç eklediyse iletişim bilgileri: öğrenci telefonu, veli adı ve telefonu.</li>
       </ul>
     </Card>
@@ -30,10 +31,10 @@ export const GizlilikSayfasi = () => (
       <p>Google ile girersen Google'dan adını, e-posta adresini, profil fotoğrafı bağlantını ve hesap kimliğini alırız. Bunları yalnızca hesabını tanımak ve giriş yapmanı sağlamak için kullanırız. Gmail, Drive ya da takvim gibi başka Google verilerine erişmeyiz.</p>
     </Card>
     <Card title="Bilgileri kim görür?">
-      <p>Öğrencinin bilgilerini öğrencinin kendisi, koçu ve site yöneticisi görür. Koç bir veli bağlantısı oluşturursa, bağlantıya sahip kişi öğrencinin özetini görebilir. Bilgileri satmayız ve reklam için kullanmayız.</p>
+      <p>Öğrencinin bilgilerini öğrencinin kendisi, koçu ve site yöneticisi görür. Sınıf liginde, aynı koçun aynı sınıf ve alandaki öğrencileri birbirinin adını ve lig puanını görür. Koç bir veli bağlantısı oluşturursa, bağlantıya sahip kişi öğrencinin özetini görebilir. Bilgileri satmayız ve reklam için kullanmayız.</p>
     </Card>
     <Card title="Nerede saklanır?">
-      <p>Veriler, hizmet sağlayıcımız Supabase'in Avrupa Birliği'ndeki (İrlanda) sunucularında tutulur. Site Cloudflare üzerinden yayınlanır. Tarayıcında yalnızca oturumunu açık tutan bilgi saklanır.</p>
+      <p>Veriler, hizmet sağlayıcımız Supabase'in Avrupa Birliği'ndeki (İrlanda) sunucularında tutulur. Site Cloudflare üzerinden yayınlanır. Tarayıcında yalnızca oturumunu açık tutan bilgi, odak sayacının süresi ve puan hesaplamada yazdığın diploma notu saklanır.</p>
     </Card>
     <Card title="Hakların">
       <p>Bilgilerinin bir kopyasını, düzeltilmesini ya da silinmesini isteyebilirsin. 18 yaşından küçük öğrenciler için veliler de istekte bulunabilir.</p>

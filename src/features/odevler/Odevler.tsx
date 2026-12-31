@@ -1,7 +1,8 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { BookOpenCheck, ChevronDown, Plus } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Card, Hata } from "@/components/ui/card";
+import { Bos, Card, Etiket, Hata, Yukleniyor } from "@/components/ui/card";
 import { Field, Input } from "@/components/ui/field";
 import { SilDugmesi } from "@/components/ui/sil";
 import { DersKonuAlanlari } from "@/features/konular/DersKonuAlanlari";
@@ -10,30 +11,18 @@ import { sayiYaDaBos, sonucYaz } from "@/features/program/program";
 import { supabase } from "@/lib/supabase";
 import { bugun, gunEkle, gunYaz } from "@/lib/tarih";
 import { hataMetni } from "@/lib/utils";
-
-type Odev = {
-  id: string; subject: string; topic: string; target_count: number | null; due_date: string; note: string | null;
-  solved: number | null; minutes: number | null; submitted_at: string | null;
-};
+import { useOdevler, type Odev } from "./useOdevler";
 
 /** koc: ödev verir ve düzenler. Öğrenci son güne kadar teslim eder, sonucunu değiştirebilir. */
 export function Odevler({ ogrenci, koc }: { ogrenci: Ogrenci; koc: boolean }) {
   const queryClient = useQueryClient();
   const queryKey = ["odevler", ogrenci.id];
   const [form, setForm] = useState<{ odev: Odev | null } | null>(null);
-  const odevler = useQuery({
-    queryKey,
-    queryFn: async () => {
-      const { data, error } = await supabase.from("homework").select("id, subject, topic, target_count, due_date, note, solved, minutes, submitted_at")
-        .eq("student_id", ogrenci.id).order("due_date", { ascending: false }).order("created_at", { ascending: false });
-      if (error) throw error;
-      return data as Odev[];
-    },
-  });
+  const odevler = useOdevler(ogrenci.id);
   const yenile = () => queryClient.invalidateQueries({ queryKey });
 
   if (form) return <OdevFormu ogrenci={ogrenci} odev={form.odev} kapat={() => setForm(null)} bitti={async () => { await yenile(); setForm(null); }} />;
-  if (odevler.isPending) return <p>Yükleniyor…</p>;
+  if (odevler.isPending) return <Yukleniyor />;
   if (odevler.error) return <Hata>{hataMetni(odevler.error)}</Hata>;
   // Açık ödevlerde en yakın teslim günü üstte durur.
   const acik = odevler.data.filter((o) => o.due_date >= bugun()).reverse();
@@ -41,13 +30,12 @@ export function Odevler({ ogrenci, koc }: { ogrenci: Ogrenci; koc: boolean }) {
   const satir = (o: Odev) => <OdevSatiri key={o.id} odev={o} koc={koc} yenile={yenile} duzenle={() => setForm({ odev: o })} />;
 
   return (
-    <Card title="Ödevler">
-      {koc && <Button className="mb-3" onClick={() => setForm({ odev: null })}>Ödev ver</Button>}
-      {acik.length === 0 && <p className="text-sm text-muted-foreground">Süresi devam eden ödev yok.</p>}
+    <Card title="Ödevler" icon={BookOpenCheck} action={koc && <Button onClick={() => setForm({ odev: null })}><Plus /> Ödev ver</Button>}>
+      {acik.length === 0 && <Bos>Süresi devam eden ödev yok.</Bos>}
       <ul className="divide-y">{acik.map(satir)}</ul>
       {gecmis.length > 0 && (
         <details className="mt-3 border-t pt-3">
-          <summary className="cursor-pointer font-medium">Geçmiş ödevler <span className="text-sm font-normal text-muted-foreground">({gecmis.filter((o) => o.submitted_at).length}/{gecmis.length} teslim edildi)</span></summary>
+          <summary className="flex items-center gap-2 font-semibold">Geçmiş ödevler <span className="flex-1 text-sm font-normal text-muted-foreground">{gecmis.filter((o) => o.submitted_at).length}/{gecmis.length} teslim edildi</span><ChevronDown className="size-4" aria-hidden /></summary>
           <ul className="divide-y">{gecmis.map(satir)}</ul>
         </details>
       )}
@@ -77,14 +65,12 @@ function OdevSatiri({ odev: o, koc, yenile, duzenle }: { odev: Odev; koc: boolea
     <li className="py-3">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="font-medium">{o.subject}: {o.topic}</p>
+          <p className="font-semibold">{o.subject}: {o.topic}</p>
           <p className="text-sm text-muted-foreground">{o.target_count && `${o.target_count} soru · `}Son gün: {gunYaz(o.due_date)}</p>
           {o.note && <p className="text-sm">Not: {o.note}</p>}
           {o.submitted_at && sonucYaz(o) && <p className="text-sm text-primary">{sonucYaz(o)}</p>}
         </div>
-        <span className={`shrink-0 text-sm ${o.submitted_at ? "font-medium text-primary" : suresiVar ? "text-muted-foreground" : "text-destructive"}`}>
-          {o.submitted_at ? "Teslim edildi" : suresiVar ? "Bekliyor" : "Teslim edilmedi"}
-        </span>
+        <Etiket renk={o.submitted_at ? "iyi" : suresiVar ? "vurgu" : "kotu"}>{o.submitted_at ? "Teslim edildi" : suresiVar ? "Bekliyor" : "Teslim edilmedi"}</Etiket>
       </div>
       {hata && <Hata>{hataMetni(hata)}</Hata>}
       {koc && (

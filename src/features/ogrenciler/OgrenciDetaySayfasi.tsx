@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
+import { ChevronLeft } from "lucide-react";
 import { Link, useParams } from "react-router";
-import { Card, Hata } from "@/components/ui/card";
-import { VeliBaglantisi } from "@/features/veli/VeliBaglantisi";
+import { Avatar, Card, Hata, Yukleniyor } from "@/components/ui/card";
 import { supabase } from "@/lib/supabase";
 import { hataMetni } from "@/lib/utils";
 import { OgrenciSekmeleri } from "./OgrenciSekmeleri";
@@ -17,18 +17,19 @@ export function OgrenciDetaySayfasi() {
       return data as Ogrenci | null;
     },
   });
-  if (isPending) return <p>Yükleniyor…</p>;
+  if (isPending) return <Yukleniyor />;
   if (error) return <Hata>{hataMetni(error)}</Hata>;
   if (!data) return <Card title="Öğrenci bulunamadı"><Link to="/koc" className="text-primary underline">Listeye dön</Link></Card>;
   return (
     <div className="grid gap-4">
-      <div>
-        <Link to="/koc" className="text-sm text-primary">← Öğrencilerim</Link>
-        <h1 className="text-xl font-bold">{data.full_name}</h1>
-        <p className="text-sm text-muted-foreground">{sinavAdi(data.exam_type)}{data.grade && ` · ${sinifAdi(data.grade)}`}</p>
+      <div className="koyu-zemin rounded-3xl p-5 shadow-soft">
+        <Link to="/koc" className="inline-flex items-center gap-1 text-sm font-semibold opacity-85 hover:opacity-100"><ChevronLeft className="size-4" aria-hidden /> Öğrencilerim</Link>
+        <div className="mt-3 flex items-center gap-4">
+          <Avatar ad={data.full_name} className="size-14 bg-none bg-highlight text-lg text-highlight-foreground" />
+          <div className="min-w-0"><h1 className="text-2xl leading-tight font-extrabold">{data.full_name}</h1><p className="text-sm opacity-85">{sinavAdi(data.exam_type)}{data.grade && `, ${sinifAdi(data.grade)}`}</p></div>
+        </div>
       </div>
       <OgrenciSekmeleri key={data.id} ogrenci={data} koc />
-      <VeliBaglantisi key={`v${data.id}`} ogrenciId={data.id} />
     </div>
   );
 }
