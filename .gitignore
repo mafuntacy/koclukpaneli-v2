@@ -1,0 +1,15 @@
+node_modules
+dist
+.env
+.env.*
+!.env.example
+*.log
+supabase/.temp
+supabase/.branches
+# Öğrenci verisi depoya girmez
+/veri/
+/yedekler/
+*.dump
+*.backup
+*.backup.7z
+*.csv
