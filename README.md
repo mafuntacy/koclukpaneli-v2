@@ -29,7 +29,8 @@
 
 ## Öğrenci verisi
 
-Veri dışa aktarımları ve yedekler depoya konmaz (`.gitignore` engeller).
+Depo herkese açıktır. Veri dışa aktarımları, yedekler, gerçek öğrenci adları ve gizli anahtarlar depoya konmaz.
+`.gitignore` bilinen dosya türlerini engeller; örneklerde yalnızca uydurma veri kullanılır.
 
 ## Yayın
 

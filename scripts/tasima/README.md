@@ -1,7 +1,7 @@
 # Eski veriyi taşıma
 
-Bütün dönüştürme ve kontrol, Tayfun'un kendi bilgisayarındaki yerel bir Postgres'te yapılır.
-Canlı veritabanına yalnızca son adım yazar ve ondan önce Tayfun'un açık onayı alınır. Dosyalar depoya ve sohbete girmez.
+Bütün dönüştürme ve kontrol, veri sahibinin kendi bilgisayarındaki yerel bir Postgres'te yapılır.
+Canlı veritabanına yalnızca son adım yazar ve ondan önce veri sahibinin açık onayı alınır. Dosyalar depoya ve sohbete girmez.
 
 1. PostgreSQL 17 ya da üstü (pg_restore zstd destekli) gerekir. Yerelde boş bir veritabanı aç;
    `anon`, `authenticated`, `service_role` rollerini oluştur.
@@ -11,9 +11,9 @@ Canlı veritabanına yalnızca son adım yazar ve ondan önce Tayfun'un açık o
    `auth.users` birincil anahtarı post-data ile geldiği için önce `alter table auth.users add primary key (id);` gerekir.
 4. `psql -f aktar.sql`: sayı tablosunu oku. "BAK" yazan her satır açıklanmadan ilerleme.
    "Neti farklı çıkan deneme" sıfır olmalı.
-5. Yeni projede Tayfun'un sonradan açtığı hesap aynı e-postayla çakışabilir; `yukle.sql` bu durumda durur.
+5. Yeni projede sonradan açılan yönetici hesabı aynı e-postayla çakışabilir; `yukle.sql` bu durumda durur.
 6. Onay alındıktan sonra boş bir klasörde `disa.sql` (yerel), ardından `yukle.sql` (Supabase) çalışır.
-   Bağlantı parolasını Tayfun kendi terminalinde yazar; komut satırına ya da sohbete yazılmaz.
+   Bağlantı parolasını veri sahibi kendi terminalinde yazar; komut satırına ya da sohbete yazılmaz.
 7. Hedefteki sayıları karşılaştır, bir öğrenci hesabıyla giriş dene, `tasima_*.csv` dosyalarını ve yerel veritabanını sil.
 
 Henüz yeni sitede karşılığı olmayan tablolar (kelime, giriş günleri, haftalık ve aylık raporlar, bildirimler, yapay zekâ sohbeti)
