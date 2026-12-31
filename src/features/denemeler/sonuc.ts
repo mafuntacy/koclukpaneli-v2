@@ -13,10 +13,10 @@ export type Deneme = {
   exam_sections: { section_key: string; correct: number; wrong: number }[];
 };
 
-/** Bölüm varsa bölümlerden, yoksa eski siteden gelen toplamlardan hesaplar. */
+/** Eski siteden gelen toplam varsa o geçerlidir: bölüm ayrıntısı eksik girilmiş olabilir. */
 export function denemeNeti(d: Deneme): number {
-  if (d.exam_sections.length) return toplamNet(d.kind, d.exam_sections);
-  return netHesapla(d.kind, { correct: d.correct ?? 0, wrong: d.wrong ?? 0 });
+  if (d.correct !== null) return netHesapla(d.kind, { correct: d.correct, wrong: d.wrong ?? 0 });
+  return toplamNet(d.kind, d.exam_sections);
 }
 
 /** Yeniden eskiye sıralı listede, aynı türdeki bir önceki denemeye göre net farkı. */

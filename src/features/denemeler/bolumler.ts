@@ -86,6 +86,35 @@ const LGS: Bolum[] = [
   { key: "lgs-fen", label: "Fen Bilimleri", total: 20 },
 ];
 
+const BRANS: Bolum[] = [
+  { key: "tyt-turkce", label: "TYT Türkçe", total: 40 },
+  { key: "tyt-tarih", label: "TYT Tarih", total: 5 },
+  { key: "tyt-cografya", label: "TYT Coğrafya", total: 5 },
+  { key: "tyt-felsefe", label: "TYT Felsefe", total: 5 },
+  { key: "tyt-din", label: "TYT Din Kültürü", total: 5 },
+  { key: "tyt-sosyal", label: "TYT Sosyal Bilimler (tümü)", total: 20 },
+  { key: "tyt-matematik", label: "TYT Matematik", total: 30 },
+  { key: "tyt-geometri", label: "TYT Geometri", total: 10 },
+  { key: "tyt-temelmat", label: "TYT Temel Matematik (Mat+Geo)", total: 40 },
+  { key: "tyt-fizik", label: "TYT Fizik", total: 7 },
+  { key: "tyt-kimya", label: "TYT Kimya", total: 7 },
+  { key: "tyt-biyoloji", label: "TYT Biyoloji", total: 6 },
+  { key: "tyt-fen", label: "TYT Fen Bilimleri (tümü)", total: 20 },
+  { key: "ayt-edebiyat", label: "AYT Türk Dili ve Edebiyatı", total: 24 },
+  { key: "ayt-tarih1", label: "AYT Tarih-1", total: 10 },
+  { key: "ayt-cografya1", label: "AYT Coğrafya-1", total: 6 },
+  { key: "ayt-tarih2", label: "AYT Tarih-2", total: 11 },
+  { key: "ayt-cografya2", label: "AYT Coğrafya-2", total: 11 },
+  { key: "ayt-felsefe", label: "AYT Felsefe Grubu", total: 12 },
+  { key: "ayt-din", label: "AYT Din Kültürü", total: 6 },
+  { key: "ayt-matematik", label: "AYT Matematik", total: 30 },
+  { key: "ayt-geometri", label: "AYT Geometri", total: 10 },
+  { key: "ayt-mat-tum", label: "AYT Matematik (Mat+Geo)", total: 40 },
+  { key: "ayt-fizik", label: "AYT Fizik", total: 14 },
+  { key: "ayt-kimya", label: "AYT Kimya", total: 13 },
+  { key: "ayt-biyoloji", label: "AYT Biyoloji", total: 13 },
+];
+
 const ALAN_GRUPLARI: Partial<Record<Sinav, string[]>> = {
   EA: ["Matematik Testi", "Türk Dili ve Edebiyatı–Sosyal Bilimler-1"],
   SAY: ["Matematik Testi", "Fen Bilimleri"],
@@ -115,10 +144,7 @@ export function bolumler(tur: DenemeTuru, sinav: Sinav): Bolum[] {
     case "yokdil": return YOKDIL;
     case "lgs": return LGS;
     case "kazanim": return KAZANIM;
-    case "brans": return [
-      ...TYT.map((b) => ({ ...b, label: `TYT ${b.label}` })),
-      ...bolumler("ayt", sinav).map((b) => ({ ...b, label: `AYT ${b.label}` })),
-    ];
+    case "brans": return BRANS;
     case "genel": return [];
   }
 }

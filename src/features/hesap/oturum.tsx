@@ -43,7 +43,7 @@ export function useHesap() {
       const [rol, koc, ogrenci, istek] = await Promise.all([
         supabase.from("user_roles").select("role").eq("user_id", uid!).eq("role", "admin").maybeSingle(),
         supabase.from("coaches").select("display_name, status").eq("user_id", uid!).maybeSingle(),
-        supabase.from("students").select("id, full_name, exam_type, grade").eq("user_id", uid!).maybeSingle(),
+        supabase.from("students").select("id, coach_id, full_name, exam_type, grade").eq("user_id", uid!).maybeSingle(),
         supabase.from("student_requests").select("full_name").eq("user_id", uid!).maybeSingle(),
       ]);
       const hata = rol.error ?? koc.error ?? ogrenci.error ?? istek.error;

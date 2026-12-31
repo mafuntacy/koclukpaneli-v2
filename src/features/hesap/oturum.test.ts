@@ -8,5 +8,5 @@ test("her rol kendi sayfasına gider", () => {
   expect(anaSayfa({ ...bos, koc: { display_name: "A", status: "pending" } })).toBe("/baslangic");
   expect(anaSayfa({ ...bos, koc: { display_name: "A", status: "approved" }, yonetici: true })).toBe("/koc");
   expect(anaSayfa({ ...bos, yonetici: true })).toBe("/yonetici");
-  expect(anaSayfa({ ...bos, ogrenci: { id: "1", full_name: "B", exam_type: "EA", grade: null } })).toBe("/ogrenci");
+  expect(anaSayfa({ ...bos, ogrenci: { id: "1", coach_id: "k", full_name: "B", exam_type: "EA", grade: null } })).toBe("/ogrenci");
 });

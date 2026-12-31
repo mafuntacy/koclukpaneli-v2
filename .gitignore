@@ -15,3 +15,4 @@ supabase/.branches
 *.backup
 *.backup.7z
 *.csv
+tasima_*.csv

@@ -9,6 +9,9 @@ const d = (kind: Deneme["kind"], bolumler: [string, number, number][], ek: Parti
 test("bölümsüz eski sonuç toplamlardan hesaplanır", () => {
   expect(denemeNeti(d("lgs", [], { correct: 15, wrong: 3 }))).toBe(14);
 });
+test("eski toplam, eksik bölüm ayrıntısından önce gelir", () => {
+  expect(denemeNeti(d("ydt", [["vocab", 3, 2]], { correct: 60, wrong: 20 }))).toBe(55);
+});
 test("fark aynı türdeki önceki denemeye göre bulunur", () => {
   const liste = [d("tyt", [["turkce", 30, 0]]), d("ayt", [["ayt-fizik", 5, 0]]), d("tyt", [["turkce", 25, 4]])];
   expect(netFarki(liste, 0)).toBe(6);

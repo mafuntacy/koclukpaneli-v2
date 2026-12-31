@@ -73,7 +73,7 @@ export function DenemeFormu({ ogrenci, deneme, kapat }: { ogrenci: Ogrenci; dene
         {tur === "brans" && (
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Ders">
-              <Select value={brans} required onChange={(e) => setBrans(e.target.value)}>
+              <Select value={brans} required onChange={(e) => { setBrans(e.target.value); setSoru(String(secenekler.find((b) => b.key === e.target.value)?.total ?? "")); }}>
                 <option value="" disabled>Seç</option>
                 {secenekler.map((b) => <option key={b.key} value={b.key}>{b.label}</option>)}
               </Select>

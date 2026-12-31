@@ -2,6 +2,7 @@ import { CURRICULUM, TYT_SUBJECTS, TYT_TOPICS, type Grade } from "./mufredat";
 import type { Sinav } from "@/features/ogrenciler/sinavlar";
 
 export type Konu = { key: string; baslik: string; grup: string };
+export type OzelKonu = { topic_key: string; title: string; topic_group: string; exam_type: string; subject: string | null; grade: string | null; track: string | null };
 export type KonuDurumu = "not-started" | "learning" | "good" | "mastered";
 
 export const DURUMLAR: { value: KonuDurumu; label: string }[] = [
@@ -173,7 +174,7 @@ const INGILIZCE: Record<"LGS" | "YDT" | "YDS", Record<"grammar" | "skill", Recor
  * Anahtarlar kayıtlı ilerlemeyi gösterir, değiştirilmemeli. TYT ve alan anahtarları eski siteyle aynıdır.
  * LGS dışındaki herkes TYT konularını, alan öğrencisi sınıfının konularını, dil öğrencisi İngilizce konuları görür.
  */
-export function ogrenciKonulari(sinav: Sinav, sinif: string | null): Konu[] {
+export function ogrenciKonulari(sinav: Sinav, sinif: string | null, ozel: OzelKonu[] = []): Konu[] {
   const konular: Konu[] = [];
   if (sinav === "LGS" || sinav === "YDT" || sinav === "YDS") {
     for (const gruplar of Object.values(INGILIZCE[sinav]))
@@ -189,6 +190,14 @@ export function ogrenciKonulari(sinav: Sinav, sinif: string | null): Konu[] {
   if (sinav !== "LGS")
     for (const ders of TYT_SUBJECTS)
       for (const baslik of TYT_TOPICS[ders.key] ?? []) konular.push({ key: `TYT|${ders.key}|${baslik}`, baslik, grup: `TYT ${ders.label}` });
+  for (const o of ozel) {
+    const tyt = o.track === "TYT";
+    const alan = sinav === "EA" || sinav === "SAY" || sinav === "SOZ";
+    const gorunur = tyt ? sinav !== "LGS"
+      : alan ? ALAN_DERSLERI[sinav].includes(o.subject ?? "") && o.grade === (sinif ?? "9")
+      : o.exam_type === sinav && (o.subject ?? "İngilizce") === "İngilizce";
+    if (gorunur) konular.push({ key: o.topic_key, baslik: o.title, grup: `Koçun ekledikleri · ${o.topic_group}` });
+  }
   return konular;
 }
 

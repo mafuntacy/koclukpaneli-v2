@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Geçici bir yerel Postgres açar, şemayı kurar, erişim testlerini çalıştırır. Canlı sisteme bağlanmaz.
+# Geçici bir yerel Postgres açar, şemayı kurar, erişim ve veri taşıma testlerini çalıştırır. Canlı sisteme bağlanmaz.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 bin=$(ls -d /usr/lib/postgresql/*/bin 2>/dev/null | tail -1 || true)
@@ -11,11 +11,33 @@ run() { psql -X -q -h "$d" -U postgres -v ON_ERROR_STOP=1 "$@"; }
 # Supabase'in hazır verdiği roller ve auth şemasının en küçük karşılığı
 run <<'SQL'
 create role anon; create role authenticated; create role service_role bypassrls;
-create schema auth; create table auth.users (id uuid primary key);
+
+SQL
+kur() {
+run -d "$1" <<'SQL'
+create schema auth; create table auth.users (id uuid primary key, instance_id uuid, aud text, role text, email text unique,
+  encrypted_password text, email_confirmed_at timestamptz, last_sign_in_at timestamptz, raw_app_meta_data jsonb, raw_user_meta_data jsonb, created_at timestamptz,
+  updated_at timestamptz, phone text, phone_confirmed_at timestamptz, deleted_at timestamptz, confirmation_token text, recovery_token text, email_change text, email_change_token_new text);
+create table auth.identities (id uuid primary key, provider_id text, user_id uuid references auth.users(id) on delete cascade, identity_data jsonb, provider text,
+  last_sign_in_at timestamptz, created_at timestamptz, updated_at timestamptz);
 create function auth.uid() returns uuid language sql stable as
   $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
 grant usage on schema public, auth to anon, authenticated, service_role;
 alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
 SQL
-for f in supabase/migrations/*.sql; do run -1 -f "$f"; done
+for f in supabase/migrations/*.sql; do run -d "$1" -1 -f "$f"; done
+}
+kur postgres
 run -o /dev/null -f supabase/tests/erisim.sql
+run -c 'create database tasima'
+kur tasima
+run -d tasima -f scripts/tasima/test/ornek.sql
+run -d tasima -f scripts/tasima/aktar.sql
+run -d tasima -f scripts/tasima/test/dogrula.sql
+kok=$PWD; cd "$d"
+run -d tasima -f "$kok/scripts/tasima/disa.sql"
+run -c 'create database hedef'
+cd "$kok"; kur hedef; cd "$d"
+run -d hedef -f "$kok/scripts/tasima/yukle.sql"
+if run -d hedef -f "$kok/scripts/tasima/yukle.sql" 2>/dev/null; then echo "BAŞARISIZ: ikinci yükleme durmadı"; exit 1; fi
+echo "YÜKLEME TESTİ GEÇTİ"

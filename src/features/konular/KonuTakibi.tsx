@@ -5,7 +5,7 @@ import { Select } from "@/components/ui/field";
 import type { Ogrenci } from "@/features/ogrenciler/sinavlar";
 import { supabase } from "@/lib/supabase";
 import { hataMetni } from "@/lib/utils";
-import { DURUMLAR, grupla, ogrenciKonulari, type KonuDurumu } from "./konular";
+import { DURUMLAR, grupla, ogrenciKonulari, type KonuDurumu, type OzelKonu } from "./konular";
 
 type Ilerleme = Record<string, KonuDurumu>;
 
@@ -13,7 +13,19 @@ type Ilerleme = Record<string, KonuDurumu>;
 export function KonuTakibi({ ogrenci, duzenlenebilir }: { ogrenci: Ogrenci; duzenlenebilir: boolean }) {
   const queryClient = useQueryClient();
   const queryKey = ["konular", ogrenci.id];
-  const gruplar = useMemo(() => grupla(ogrenciKonulari(ogrenci.exam_type, ogrenci.grade)), [ogrenci.exam_type, ogrenci.grade]);
+  const koc = useQuery({
+    queryKey: ["koc-konulari", ogrenci.coach_id],
+    queryFn: async () => {
+      const [ozel, video] = await Promise.all([
+        supabase.from("custom_topics").select("topic_key, title, topic_group, exam_type, subject, grade, track").eq("coach_id", ogrenci.coach_id),
+        supabase.from("topic_videos").select("topic_key, url").eq("coach_id", ogrenci.coach_id),
+      ]);
+      const hata = ozel.error ?? video.error;
+      if (hata) throw hata;
+      return { ozel: ozel.data as OzelKonu[], video: new Map((video.data ?? []).map((v) => [v.topic_key as string, v.url as string])) };
+    },
+  });
+  const gruplar = useMemo(() => grupla(ogrenciKonulari(ogrenci.exam_type, ogrenci.grade, koc.data?.ozel)), [ogrenci.exam_type, ogrenci.grade, koc.data]);
 
   const ilerleme = useQuery({
     queryKey,
@@ -37,8 +49,9 @@ export function KonuTakibi({ ogrenci, duzenlenebilir }: { ogrenci: Ogrenci; duze
     onSettled: () => queryClient.invalidateQueries({ queryKey }),
   });
 
-  if (ilerleme.isPending) return <p>Yükleniyor…</p>;
-  if (ilerleme.error) return <Hata>{hataMetni(ilerleme.error)}</Hata>;
+  if (ilerleme.isPending || koc.isPending) return <p>Yükleniyor…</p>;
+  const hata = ilerleme.error ?? koc.error;
+  if (hata || !ilerleme.data) return <Hata>{hataMetni(hata)}</Hata>;
   const durum = (key: string): KonuDurumu => ilerleme.data[key] ?? "not-started";
   const hepsi = gruplar.flatMap(([, k]) => k);
   const biten = hepsi.filter((k) => durum(k.key) === "mastered").length;
@@ -57,7 +70,10 @@ export function KonuTakibi({ ogrenci, duzenlenebilir }: { ogrenci: Ogrenci; duze
             <ul className="divide-y pl-4">
               {konular.map((k) => (
                 <li key={k.key} className="flex items-center justify-between gap-3 py-2 text-sm">
-                  <span>{k.baslik}</span>
+                  <span>
+                    {k.baslik}
+                    {koc.data?.video.has(k.key) && <a className="block text-primary underline" href={koc.data.video.get(k.key)} target="_blank" rel="noreferrer">Video ders</a>}
+                  </span>
                   {duzenlenebilir ? (
                     <Select className="w-36 shrink-0" aria-label={`${k.baslik} durumu`} value={durum(k.key)}
                       onChange={(e) => degistir.mutate({ key: k.key, durum: e.target.value as KonuDurumu })}>
