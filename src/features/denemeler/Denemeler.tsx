@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ChartNoAxesColumnIncreasing, Plus } from "lucide-react";
+import { ChartNoAxesColumnIncreasing, Lightbulb, Plus } from "lucide-react";
 import { useState } from "react";
+import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
 import { Bos, Card, Etiket, Hata, Yukleniyor } from "@/components/ui/card";
 import type { Ogrenci } from "@/features/ogrenciler/sinavlar";
@@ -38,6 +39,7 @@ export function Denemeler({ ogrenci, koc }: { ogrenci: Ogrenci; koc: boolean }) 
   return (
     <div className="grid gap-4">
     <NetGrafigi liste={liste} />
+    {koc && liste.length > 1 && <Link to="?sekme=odevler" className="flex items-center gap-2.5 rounded-2xl border bg-card p-3 text-sm font-semibold shadow-soft hover:border-primary/40 hover:text-primary"><Lightbulb className="size-5 shrink-0 text-primary" aria-hidden />Bu denemelere göre ödev önerilerini gör</Link>}
     <DenemeTakvimi ogrenci={ogrenci} koc={koc} denemeler={liste} />
     <Card title="Deneme sonuçları" icon={ChartNoAxesColumnIncreasing} action={<Button onClick={() => setForm({ deneme: null })}><Plus /> Ekle</Button>}>
       {hata && <Hata>{hataMetni(hata)}</Hata>}

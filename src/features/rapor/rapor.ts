@@ -85,7 +85,7 @@ export function waTelefon(telefon: string | null | undefined): string {
 }
 
 /** Sunucu tek istekte en çok 1000 satır döndürür. */
-async function hepsiniOku<T>(sayfa: (bas: number, son: number) => PromiseLike<{ data: unknown; error: unknown }>): Promise<T[]> {
+export async function hepsiniOku<T>(sayfa: (bas: number, son: number) => PromiseLike<{ data: unknown; error: unknown }>): Promise<T[]> {
   const hepsi: T[] = [];
   for (let i = 0; ; i += 1000) {
     const { data, error } = await sayfa(i, i + 999);

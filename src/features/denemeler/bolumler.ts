@@ -153,3 +153,7 @@ const ESKI: Record<string, string> = { sosyal: "Sosyal Bilimler", fen: "Fen Bili
 export function bolumAdi(tur: DenemeTuru, sinav: Sinav, key: string): string {
   return bolumler(tur, sinav).find((b) => b.key === key)?.label ?? ESKI[key] ?? key;
 }
+
+const TUM: Partial<Record<DenemeTuru, Bolum[]>> = { tyt: TYT, ayt: AYT, ydt: YDT, yds: YDS, yokdil: YOKDIL, lgs: LGS, kazanim: KAZANIM, brans: BRANS };
+/** Alan ayrımı yapmadan bölümün tanımı. */
+export const bolumBul = (tur: DenemeTuru, key: string) => TUM[tur]?.find((b) => b.key === key);

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BookOpenCheck, CalendarDays, ChartNoAxesColumnIncreasing, ChevronRight, FileText, Search, TriangleAlert, UserCheck, UserPlus, Users } from "lucide-react";
+import { BookOpenCheck, CalendarClock, CalendarDays, ChartNoAxesColumnIncreasing, ChevronRight, FileText, Lightbulb, Search, TriangleAlert, UserCheck, UserPlus, Users } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
@@ -19,9 +19,11 @@ import { siniflar, sinifYaz, useOgrencilerim, type OgrenciKaydi as Ogrenci } fro
 type Istek = { user_id: string; full_name: string; exam_type: string; grade: string | null };
 
 const KISAYOLLAR = [
+  ["/koc/toplu?tur=oneri", "Ödev önerileri", Lightbulb],
   ["/koc/toplu?tur=odev", "Toplu ödev ver", BookOpenCheck],
   ["/koc/toplu?tur=deneme", "Toplu deneme gir", ChartNoAxesColumnIncreasing],
   ["/koc/toplu?tur=plan", "Program ver", CalendarDays],
+  ["/koc/toplu?tur=takvim", "Deneme planla", CalendarClock],
   ["/koc/raporlar", "Sınıf raporları", FileText],
 ] as const;
 
@@ -86,7 +88,7 @@ export function KocSayfasi() {
         <Sayi dikey icon={UserCheck} deger={durumlar.data ? giren : "…"} ad="bugün siteye giren" renk="iyi" />
         <Sayi dikey icon={TriangleAlert} deger={durumlar.data && ogrenciler.data ? dikkat.length : "…"} ad="ilgilenmen gereken" renk="vurgu" />
       </div>
-      <nav aria-label="Kısayollar" className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+      <nav aria-label="Kısayollar" className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-6">
         {KISAYOLLAR.map(([adres, metin, Icon]) => (
           <Link key={adres} to={adres} className="flex items-center gap-2.5 rounded-2xl border bg-card p-3 text-sm font-semibold shadow-soft transition-colors hover:border-primary/40 hover:text-primary"><Icon className="size-5 shrink-0 text-primary" aria-hidden />{metin}</Link>
         ))}

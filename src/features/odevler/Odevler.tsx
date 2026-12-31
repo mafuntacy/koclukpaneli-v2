@@ -5,12 +5,14 @@ import { Button } from "@/components/ui/button";
 import { Bos, Card, Etiket, Hata, Yukleniyor } from "@/components/ui/card";
 import { Field, Input } from "@/components/ui/field";
 import { SilDugmesi } from "@/components/ui/sil";
+import { useDenemeler } from "@/features/denemeler/useDenemeler";
 import { DersKonuAlanlari } from "@/features/konular/DersKonuAlanlari";
 import type { Ogrenci } from "@/features/ogrenciler/sinavlar";
 import { sayiYaDaBos, sonucYaz } from "@/features/program/program";
 import { supabase } from "@/lib/supabase";
 import { bugun, gunEkle, gunYaz } from "@/lib/tarih";
 import { hataMetni } from "@/lib/utils";
+import { OdevOnerileri } from "./OdevOnerileri";
 import { useOdevler, type Odev } from "./useOdevler";
 
 /** koc: ödev verir ve düzenler. Öğrenci son güne kadar teslim eder, sonucunu değiştirebilir. */
@@ -30,6 +32,8 @@ export function Odevler({ ogrenci, koc }: { ogrenci: Ogrenci; koc: boolean }) {
   const satir = (o: Odev) => <OdevSatiri key={o.id} odev={o} koc={koc} yenile={yenile} duzenle={() => setForm({ odev: o })} />;
 
   return (
+    <div className="grid gap-4">
+    {koc && <KocOnerileri ogrenciId={ogrenci.id} odevler={odevler.data} />}
     <Card title="Ödevler" icon={BookOpenCheck} action={koc && <Button onClick={() => setForm({ odev: null })}><Plus /> Ödev ver</Button>}>
       {acik.length === 0 && <Bos>Süresi devam eden ödev yok.</Bos>}
       <ul className="divide-y">{acik.map(satir)}</ul>
@@ -40,7 +44,14 @@ export function Odevler({ ogrenci, koc }: { ogrenci: Ogrenci; koc: boolean }) {
         </details>
       )}
     </Card>
+    </div>
   );
+}
+
+function KocOnerileri({ ogrenciId, odevler }: { ogrenciId: string; odevler: Odev[] }) {
+  const denemeler = useDenemeler(ogrenciId);
+  if (denemeler.error) return <Hata>{hataMetni(denemeler.error)}</Hata>;
+  return denemeler.data ? <OdevOnerileri ogrenciId={ogrenciId} denemeler={denemeler.data} odevler={odevler} /> : null;
 }
 
 function OdevSatiri({ odev: o, koc, yenile, duzenle }: { odev: Odev; koc: boolean; yenile: () => Promise<unknown>; duzenle: () => void }) {
