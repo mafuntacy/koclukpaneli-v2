@@ -2,14 +2,14 @@ import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { Card } from "@/components/ui/card";
 
-const ILETISIM = ""; // Yayından önce Tayfun'un onayladığı adres yazılır.
+const ILETISIM = "tayfuncam22@gmail.com";
 
 const Sayfa = ({ children }: { children: ReactNode }) => (
   <main className="mx-auto grid max-w-2xl gap-4 p-4 py-8 text-sm leading-relaxed">
     <Link to="/giris" className="text-primary underline">Koçluk Paneli giriş sayfası</Link>
     {children}
     <Card title="İletişim">
-      <p>Sorular, bilgi düzeltme ve silme istekleri için: {ILETISIM ? <a className="text-primary underline" href={`mailto:${ILETISIM}`}>{ILETISIM}</a> : "(iletişim adresi eklenecek)"}</p>
+      <p>Sorular, bilgi düzeltme ve silme istekleri için: <a className="text-primary underline" href={`mailto:${ILETISIM}`}>{ILETISIM}</a></p>
     </Card>
     <p className="text-muted-foreground">Son güncelleme: 31 Aralık 2026</p>
   </main>
