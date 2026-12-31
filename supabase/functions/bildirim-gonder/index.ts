@@ -24,7 +24,9 @@ Deno.serve(async (istek) => {
   if (postaVar !== ayar.email_ready) tamam(await db.from("delivery_config").update({ email_ready: postaVar }).eq("id", true));
 
   const { people, site_url, mail_left } = tamam(await db.rpc("claim_deliveries")) as { people: Kisi[]; site_url: string | null; mail_left: number };
-  const sayi = { kisi: people.length, telefon: 0, eposta: 0, hata: 0 };
+  const sayi = { kisi: people.length, telefon: 0, eposta: 0, hata: 0,
+    // Yanlış yazılmış ad kolay bulunsun: yalnızca adlar, değerler asla.
+    ...(!postaVar && { gmail_adlari: Object.keys(Deno.env.toObject()).filter((k) => /mail|adres|[sş][iıİ]fre/i.test(k)) }) };
   webpush.setVapidDetails(site_url ?? Deno.env.get("SUPABASE_URL")!, ayar.vapid.publicKey, ayar.vapid.privateKey);
 
   const telefon = people.flatMap((k) => k.devices.map(async (c) => {
