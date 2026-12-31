@@ -12,6 +12,7 @@ import { YoneticiSayfasi } from "@/features/hesap/YoneticiSayfasi";
 import { KocSayfasi } from "@/features/ogrenciler/KocSayfasi";
 import { OgrenciDetaySayfasi } from "@/features/ogrenciler/OgrenciDetaySayfasi";
 import { OgrenciSayfasi } from "@/features/ogrenciler/OgrenciSayfasi";
+import { VeliSayfasi } from "@/features/veli/VeliSayfasi";
 import { supabase, supabaseHazir } from "@/lib/supabase";
 import { hataMetni } from "@/lib/utils";
 
@@ -59,6 +60,7 @@ export function Uygulama() {
           <Routes>
             <Route path="/giris" element={<GirisSayfasi />} />
             <Route path="/yeni-sifre" element={<YeniSifreSayfasi />} />
+            <Route path="/veli/:anahtar" element={<VeliSayfasi />} />
             <Route path="/gizlilik" element={<GizlilikSayfasi />} />
             <Route path="/kosullar" element={<KosullarSayfasi />} />
             <Route element={<Cerceve />}>

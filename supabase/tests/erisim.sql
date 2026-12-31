@@ -9,7 +9,7 @@ begin
   begin execute komut; exception when others then raise notice 'geçti: % (%)', ad, sqlerrm; return; end;
   raise exception 'BAŞARISIZ, izin verildi: %', ad;
 end $$;
-grant execute on all functions in schema pg_temp to authenticated;
+grant execute on all functions in schema pg_temp to authenticated, anon;
 
 \set yonetici '00000000-0000-0000-0000-000000000001'
 \set koc1 '00000000-0000-0000-0000-0000000000a1'
@@ -95,7 +95,31 @@ select pg_temp.login(:'ogr2');
 select pg_temp.beklenen('başka öğrenci hiçbir şey göremez', (select count(*) from public.students) + (select count(*) from public.study_tasks) = 0);
 select pg_temp.reddedilir('başka öğrenci görevi işaretleyemez', format('select public.log_study_task(%L,true)', :'t1'));
 
+-- Veli bağlantısı
+select pg_temp.login(:'koc2');
+select pg_temp.reddedilir('başka koç veli bağlantısı açamaz', format('insert into public.parent_links(student_id) values (%L)', :'s1'));
+select pg_temp.login(:'koc1');
+insert into public.parent_links(student_id) values (:'s1');
+select token as v1 from public.parent_links \gset
+update public.study_tasks set note = 'GIZLINOT';
+update public.homework set note = 'GIZLINOT';
+select pg_temp.login(:'ogr1');
+select pg_temp.beklenen('öğrenci veli bağlantısını göremez', (select count(*) = 0 from public.parent_links));
+
 reset role; set role anon;
+select pg_temp.login('');
+select public.parent_summary(:'v1') as ozet \gset
+select pg_temp.beklenen('veli özeti görür', (:'ozet'::jsonb->>'full_name') = 'Ali Veli' and jsonb_array_length(:'ozet'::jsonb->'tasks') = 1
+  and (:'ozet'::jsonb->'tasks'->0->>'solved') = '20' and jsonb_array_length(:'ozet'::jsonb->'exams') = 1);
+select pg_temp.beklenen('özette not, telefon ve kimlik yok', :'ozet' !~ 'GIZLINOT|phone|email|"id"|_id' and position(:'s1' in :'ozet') = 0);
+select pg_temp.beklenen('hafta seçilir', (public.parent_summary(:'v1', current_date - 70)->'tasks') = '[]'::jsonb);
+select pg_temp.beklenen('yanlış anahtar boş döner', public.parent_summary(gen_random_uuid()) is null and public.parent_summary(null) is null);
+select pg_temp.reddedilir('girişsiz bağlantı listesi okunamaz', 'select * from public.parent_links');
+reset role; set role authenticated;
+select pg_temp.login(:'koc1');
+update public.parent_links set token = gen_random_uuid();
+reset role; set role anon;
+select pg_temp.beklenen('yenilenince eski bağlantı çalışmaz', public.parent_summary(:'v1') is null);
 select pg_temp.reddedilir('girişsiz erişim yok', 'select * from public.students');
 reset role;
 \echo TÜM ERİŞİM TESTLERİ GEÇTİ

@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router";
 import { Card, Hata } from "@/components/ui/card";
+import { VeliBaglantisi } from "@/features/veli/VeliBaglantisi";
 import { supabase } from "@/lib/supabase";
 import { hataMetni } from "@/lib/utils";
 import { OgrenciSekmeleri } from "./OgrenciSekmeleri";
@@ -27,6 +28,7 @@ export function OgrenciDetaySayfasi() {
         <p className="text-sm text-muted-foreground">{sinavAdi(data.exam_type)}{data.grade && ` · ${sinifAdi(data.grade)}`}</p>
       </div>
       <OgrenciSekmeleri key={data.id} ogrenci={data} koc />
+      <VeliBaglantisi key={`v${data.id}`} ogrenciId={data.id} />
     </div>
   );
 }
