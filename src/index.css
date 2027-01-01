@@ -9,6 +9,7 @@
   --color-foreground: oklch(0.25 0.035 220);
   --color-card: oklch(0.997 0.004 90);
   --color-primary: oklch(0.46 0.088 188);
+  --color-primary-light: oklch(0.62 0.12 178);
   --color-primary-foreground: oklch(0.985 0.012 90);
   --color-deep: oklch(0.29 0.055 208);
   --color-deep-2: oklch(0.41 0.085 190);
@@ -35,12 +36,71 @@
   button, summary, select { cursor: pointer; }
 }
 
+/* Kullanıcının seçtiği renk paleti (features/tema). Turkuaz, yukarıdaki varsayılandır;
+   yine de yazılır ki başka bir palet açıkken seçicideki örneği doğru görünsün. */
+[data-tema="turkuaz"] { --color-primary: oklch(0.46 0.088 188); }
+[data-tema="pembe"] {
+  --color-primary: oklch(0.53 0.19 350);
+  --color-ring: oklch(0.59 0.19 350);
+  --color-deep: oklch(0.33 0.12 350);
+  --color-deep-2: oklch(0.5 0.17 338);
+  --color-background: oklch(0.976 0.012 350);
+  --color-muted: oklch(0.948 0.015 350);
+  --color-border: oklch(0.907 0.018 350);
+  --color-input: oklch(0.877 0.022 350);
+  --color-primary-light: oklch(0.64 0.15 350);
+}
+[data-tema="mor"] {
+  --color-primary: oklch(0.5 0.19 300);
+  --color-ring: oklch(0.56 0.19 300);
+  --color-deep: oklch(0.29 0.115 295);
+  --color-deep-2: oklch(0.44 0.165 308);
+  --color-background: oklch(0.976 0.012 300);
+  --color-muted: oklch(0.948 0.015 300);
+  --color-border: oklch(0.907 0.018 300);
+  --color-input: oklch(0.877 0.022 300);
+  --color-primary-light: oklch(0.64 0.15 300);
+}
+[data-tema="mavi"] {
+  --color-primary: oklch(0.5 0.165 255);
+  --color-ring: oklch(0.56 0.165 255);
+  --color-deep: oklch(0.28 0.1 260);
+  --color-deep-2: oklch(0.44 0.14 248);
+  --color-background: oklch(0.976 0.012 255);
+  --color-muted: oklch(0.948 0.015 255);
+  --color-border: oklch(0.907 0.018 255);
+  --color-input: oklch(0.877 0.022 255);
+  --color-primary-light: oklch(0.64 0.15 255);
+}
+[data-tema="yesil"] {
+  --color-primary: oklch(0.47 0.12 150);
+  --color-ring: oklch(0.53 0.12 150);
+  --color-deep: oklch(0.28 0.07 160);
+  --color-deep-2: oklch(0.42 0.105 148);
+  --color-background: oklch(0.976 0.012 150);
+  --color-muted: oklch(0.948 0.015 150);
+  --color-border: oklch(0.907 0.018 150);
+  --color-input: oklch(0.877 0.022 150);
+  --color-primary-light: oklch(0.64 0.15 150);
+}
+[data-tema="turuncu"] {
+  --color-primary: oklch(0.54 0.155 42);
+  --color-ring: oklch(0.6 0.155 42);
+  --color-deep: oklch(0.31 0.085 38);
+  --color-deep-2: oklch(0.48 0.13 45);
+  --color-background: oklch(0.976 0.012 42);
+  --color-muted: oklch(0.948 0.015 42);
+  --color-border: oklch(0.907 0.018 42);
+  --color-input: oklch(0.877 0.022 42);
+  --color-primary-light: oklch(0.64 0.15 42);
+}
+
 /* Koyu başlık alanı: üst çubuk, karşılama ve giriş ekranı. */
 @utility koyu-zemin {
   color: oklch(0.985 0.012 90);
   background:
     radial-gradient(40rem 20rem at 95% -20%, oklch(0.78 0.145 68 / 0.28), transparent 65%),
-    radial-gradient(30rem 18rem at 0% 120%, oklch(0.62 0.12 180 / 0.35), transparent 70%),
+    radial-gradient(30rem 18rem at 0% 120%, color-mix(in oklab, var(--color-primary-light) 35%, transparent), transparent 70%),
     linear-gradient(110deg, var(--color-deep), var(--color-deep-2));
 }
 @utility kaydirma-gizli {

@@ -17,6 +17,7 @@ import { KocSayfasi } from "@/features/ogrenciler/KocSayfasi";
 import { OgrenciDetaySayfasi } from "@/features/ogrenciler/OgrenciDetaySayfasi";
 import { OgrenciSayfasi } from "@/features/ogrenciler/OgrenciSayfasi";
 import { RaporlarSayfasi } from "@/features/rapor/RaporlarSayfasi";
+import { TemaSecici } from "@/features/tema/TemaSecici";
 import { TopluSayfasi } from "@/features/toplu/TopluSayfasi";
 import { VeliSayfasi } from "@/features/veli/VeliSayfasi";
 import { supabaseHazir } from "@/lib/supabase";
@@ -34,15 +35,16 @@ function Cerceve() {
   if (!session) return <Navigate to="/giris" replace />;
   if (hesap.error) return <Orta><Hata>{hataMetni(hesap.error)}</Hata><Button className="mt-4" onClick={() => hesap.refetch()}>Tekrar dene</Button></Orta>;
   if (!hesap.data) return <Orta><Yukleniyor /></Orta>;
-  const baglanti = ({ isActive }: { isActive: boolean }) => cn("rounded-xl px-3 py-2 font-semibold transition-colors", isActive ? "bg-white/15" : "opacity-80 hover:bg-white/10 hover:opacity-100");
+  const baglanti = ({ isActive }: { isActive: boolean }) => cn("rounded-xl px-3 py-2 font-semibold transition-colors max-sm:px-2 max-sm:text-xs", isActive ? "bg-white/15" : "opacity-80 hover:bg-white/10 hover:opacity-100");
   const { koc, yonetici } = hesap.data;
   return (
     <>
       <header className="koyu-zemin sticky top-0 z-40 shadow-md">
-        <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-2.5 text-sm">
-          <Link to="/" className="mr-auto rounded-xl" aria-label="Ana sayfa"><Logo className={yonetici && koc ? "max-sm:text-[0px]" : undefined} /></Link>
+        <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-2.5 text-sm max-sm:gap-1 max-sm:px-3">
+          <Link to="/" className="mr-auto rounded-xl" aria-label="Ana sayfa"><Logo className={yonetici && koc ? "max-sm:gap-0 max-sm:text-[0px]" : undefined} /></Link>
           {koc?.status === "approved" && <NavLink to="/koc" className={baglanti}>Öğrencilerim</NavLink>}
           {yonetici && <NavLink to="/yonetici" className={baglanti}>Yönetim</NavLink>}
+          <TemaSecici />
           <Zil uid={session.user.id} />
           <Button size="icon" className="bg-white/10 shadow-none hover:bg-white/20" aria-label="Çıkış yap" title="Çıkış yap" onClick={() => cikisYap()}><LogOut /></Button>
         </div>
