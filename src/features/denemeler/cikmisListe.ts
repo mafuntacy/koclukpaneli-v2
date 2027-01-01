@@ -4,7 +4,7 @@
  * ÖSYM 2022'den beri YDS ve YÖKDİL'in yalnızca %10'unu yayımlıyor: o PDF'ler eklenmez.
  */
 export type CikmisSinav = {
-  sinav: "yds" | "ydt" | "lys5" | "yokdil";
+  sinav: "yds" | "ydt" | "lys5" | "yokdil" | "kpds";
   yil: number;
   /** Sınavı ayıran sözcükler: "ilkbahar", "sonbahar", ay adı ya da sıra ("1"). */
   donem: string[];
@@ -73,4 +73,12 @@ export const CIKMIS: CikmisSinav[] = [
   { sinav: "yokdil", yil: 2021, donem: ["sonbahar", "agustos", "2"], alan: "fen", ad: "2021 YÖKDİL Sonbahar Fen", pdf: O + "2021/YOKDIL-2/CS/YOKDIL2_Ingilizce_fen.pdf" },
   { sinav: "yokdil", yil: 2021, donem: ["sonbahar", "agustos", "2"], alan: "sosyal", ad: "2021 YÖKDİL Sonbahar Sosyal", pdf: O + "2021/YOKDIL-2/CS/YOKDIL2_Ingilizce_sosyalbilim.pdf" },
   { sinav: "yokdil", yil: 2021, donem: ["sonbahar", "agustos", "2"], alan: "saglik", ad: "2021 YÖKDİL Sonbahar Sağlık", pdf: O + "2021/YOKDIL-2/CS/YOKDIL2_Ingilizce_saglikbilim.pdf" },
+  { sinav: "kpds", yil: 2006, donem: ["ilkbahar", "mayis"], ad: "2006 KPDS İlkbahar", pdf: O + "arsiv/2006KPDSMAYIS/INGILIZCE/kpds2006mayisingilizce.pdf" },
+  { sinav: "kpds", yil: 2006, donem: ["sonbahar", "kasim"], ad: "2006 KPDS Sonbahar", pdf: O + "arsiv/2006KPDSKASIM/INGILIZCE/kpds2006kasimingilizce.pdf" },
+  { sinav: "kpds", yil: 2007, donem: ["ilkbahar", "mayis"], ad: "2007 KPDS İlkbahar", pdf: O + "arsiv/2007KPDSMAYIS/INGILIZCE/kpds2007mayisingilizce.pdf" },
+  { sinav: "kpds", yil: 2007, donem: ["sonbahar", "kasim"], ad: "2007 KPDS Sonbahar", pdf: O + "arsiv/2007KPDSKASIM/INGILIZCE/kpds2007kasimingilizce.pdf" },
+  { sinav: "kpds", yil: 2008, donem: ["ilkbahar", "mayis"], ad: "2008 KPDS İlkbahar", pdf: O + "arsiv/2008/KPDS2008MAYIS/INGILIZCE/kpds2008mayisingilizce.pdf" },
+  { sinav: "kpds", yil: 2008, donem: ["sonbahar", "kasim"], ad: "2008 KPDS Sonbahar", pdf: O + "arsiv/2008/2008KPDSKASIM/INGILIZCE/kpds2008kasimingilizce.pdf" },
+  { sinav: "kpds", yil: 2012, donem: ["ilkbahar", "mayis"], ad: "2012 KPDS İlkbahar", pdf: "https://dokuman.osym.gov.tr/web/eskidosyalar/2298.pdf" },
+  { sinav: "kpds", yil: 2012, donem: ["sonbahar", "kasim"], ad: "2012 KPDS Sonbahar", pdf: "https://dokuman.osym.gov.tr/web/eskidosyalar/2318.pdf" },
 ];

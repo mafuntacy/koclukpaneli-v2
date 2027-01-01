@@ -77,6 +77,15 @@ const YOKDIL: Bolum[] = [
   { key: "yokdil-irrelevant", label: "Anlam Bütünlüğünü Bozan Cümle", total: 6 },
   { key: "yokdil-reading", label: "Okuma Parçaları", total: 15 },
 ];
+// Dağılımlar kitapçıklardan sayıldı: 2006-2008 100 soru, 2012 80 soru.
+const kpds = (...n: number[]): Bolum[] => ([
+  ["vocab", "Kelime Bilgisi"], ["grammar", "Dilbilgisi"], ["cloze", "Cloze Test"], ["sentence", "Cümle Tamamlama"],
+  ["translation-en-tr", "İngilizce - Türkçe Çeviri"], ["translation-tr-en", "Türkçe - İngilizce Çeviri"], ["paragraph", "Paragraf Tamamlama"],
+  ["situation", "Verilen Durumda Söylenecek Sözü Bulma"], ["irrelevant", "Anlam Bütünlüğünü Bozan Cümle"],
+  ["restatement", "Yakın Anlamlı Cümleyi Bulma"], ["dialogue", "Diyalog Tamamlama"], ["reading", "Okuma Parçaları"],
+] as const).map(([key, label], i) => ({ key: `kpds-${key}`, label, total: n[i]! }));
+const KPDS = kpds(5, 10, 10, 10, 5, 5, 6, 6, 6, 6, 6, 25);
+const KPDS80 = kpds(5, 9, 10, 10, 3, 3, 4, 4, 4, 4, 4, 20);
 const LGS: Bolum[] = [
   { key: "lgs-turkce", label: "Türkçe", total: 20 },
   { key: "lgs-inkilap", label: "T.C. İnkılap Tarihi", total: 10 },
@@ -122,15 +131,15 @@ const ALAN_GRUPLARI: Partial<Record<Sinav, string[]>> = {
 };
 
 export const TUR_ADI: Record<DenemeTuru, string> = {
-  tyt: "TYT", ayt: "AYT", ydt: "YDT", yds: "YDS", yokdil: "YÖKDİL", lgs: "LGS",
+  tyt: "TYT", ayt: "AYT", ydt: "YDT", yds: "YDS", yokdil: "YÖKDİL", kpds: "KPDS", kpds80: "KPDS 2012", lgs: "LGS",
   genel: "Genel", kazanim: "Kazanım kavrama", brans: "Branş",
 };
 
 /** Öğrencinin girebileceği deneme türleri; ilki varsayılandır. */
 export function denemeTurleri(sinav: Sinav): DenemeTuru[] {
   if (sinav === "LGS") return ["lgs"];
-  if (sinav === "YDT") return ["ydt", "yds", "tyt"];
-  if (sinav === "YDS") return ["yds", "yokdil", "tyt"];
+  if (sinav === "YDT") return ["ydt", "yds", "yokdil", "kpds", "kpds80", "tyt"];
+  if (sinav === "YDS") return ["yds", "yokdil", "kpds", "kpds80", "tyt"];
   return ["tyt", "ayt", "kazanim", "brans"];
 }
 
@@ -142,6 +151,8 @@ export function bolumler(tur: DenemeTuru, sinav: Sinav): Bolum[] {
     case "ydt": return YDT;
     case "yds": return YDS;
     case "yokdil": return YOKDIL;
+    case "kpds": return KPDS;
+    case "kpds80": return KPDS80;
     case "lgs": return LGS;
     case "kazanim": return KAZANIM;
     case "brans": return BRANS;
@@ -154,6 +165,6 @@ export function bolumAdi(tur: DenemeTuru, sinav: Sinav, key: string): string {
   return bolumler(tur, sinav).find((b) => b.key === key)?.label ?? ESKI[key] ?? key;
 }
 
-const TUM: Partial<Record<DenemeTuru, Bolum[]>> = { tyt: TYT, ayt: AYT, ydt: YDT, yds: YDS, yokdil: YOKDIL, lgs: LGS, kazanim: KAZANIM, brans: BRANS };
+const TUM: Partial<Record<DenemeTuru, Bolum[]>> = { tyt: TYT, ayt: AYT, ydt: YDT, yds: YDS, yokdil: YOKDIL, kpds: KPDS, kpds80: KPDS80, lgs: LGS, kazanim: KAZANIM, brans: BRANS };
 /** Alan ayrımı yapmadan bölümün tanımı. */
 export const bolumBul = (tur: DenemeTuru, key: string) => TUM[tur]?.find((b) => b.key === key);

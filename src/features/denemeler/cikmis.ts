@@ -12,8 +12,8 @@ export type Aranan = { sinav: CikmisSinav["sinav"]; yil: number; donem: string[]
 /** "2015 yds ilkbahar", "YDT 2023", "2015 LYS-5" gibi adları okur. Tanımadığı sözcük (yayınevi, e-YDS) varsa null döner. */
 export function adiOku(ad: string): Aranan | null {
   const sinavlar: Aranan["sinav"][] = [], yillar: number[] = [], donem: string[] = [], alanlar: string[] = [];
-  for (const k of sade(ad).replace(/ lys ?5 /, " lys5 ").trim().split(" ")) {
-    if (k === "yds" || k === "ydt" || k === "yokdil" || k === "lys5") sinavlar.push(k);
+  for (const k of sade(ad).replace(/ \d+ tur /, " ").replace(/ lys ?5 /, " lys5 ").trim().split(" ")) {
+    if (k === "yds" || k === "ydt" || k === "yokdil" || k === "lys5" || k === "kpds") sinavlar.push(k);
     else if (/^20[0-3]\d$/.test(k)) yillar.push(Number(k));
     else if (DONEMLER.has(k)) donem.push(k);
     else if (ALANLAR.has(k)) alanlar.push(k);

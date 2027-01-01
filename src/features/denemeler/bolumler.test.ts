@@ -8,5 +8,6 @@ test("bölümlerin soru toplamları sınavla uyuşur", () => {
   expect(toplam(bolumler("lgs", "LGS"))).toBe(90);
   expect(toplam(bolumler("kazanim", "EA"))).toBe(90);
   for (const alan of ["EA", "SAY", "SOZ"] as const) expect(toplam(bolumler("ayt", alan)), alan).toBe(80);
-  for (const dil of ["ydt", "yds", "yokdil"] as const) expect(toplam(bolumler(dil, "YDS")), dil).toBe(80);
+  for (const dil of ["ydt", "yds", "yokdil", "kpds80"] as const) expect(toplam(bolumler(dil, "YDS")), dil).toBe(80);
+  expect(toplam(bolumler("kpds", "YDT"))).toBe(100);
 });

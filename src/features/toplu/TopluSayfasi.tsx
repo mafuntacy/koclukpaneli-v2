@@ -1,10 +1,11 @@
-import { BookOpenCheck, CalendarClock, CalendarDays, ChartNoAxesColumnIncreasing, Check, ChevronLeft, FolderUp, Lightbulb } from "lucide-react";
+import { BookOpenCheck, CalendarCheck, CalendarClock, CalendarDays, ChartNoAxesColumnIncreasing, Check, ChevronLeft, FolderUp, Lightbulb } from "lucide-react";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { Bos, Card, Hata, Yukleniyor } from "@/components/ui/card";
 import { useOgrencilerim, type OgrenciKaydi } from "@/features/ogrenciler/useOgrencilerim";
 import { HazirPlanFormu } from "@/features/program/HazirPlanFormu";
 import { cn, hataMetni } from "@/lib/utils";
+import { CumartesiPlani } from "./CumartesiPlani";
 import { OgrenciSecici } from "./OgrenciSecici";
 import { TopluDeneme } from "./TopluDeneme";
 import { TopluDosya } from "./TopluDosya";
@@ -17,6 +18,7 @@ const TURLER = [
   { id: "odev", ad: "Ödev ver", icon: BookOpenCheck },
   { id: "deneme", ad: "Deneme sonucu gir", icon: ChartNoAxesColumnIncreasing },
   { id: "takvim", ad: "Deneme planla", icon: CalendarClock },
+  { id: "cumartesi", ad: "Cumartesi planı", icon: CalendarCheck },
   { id: "plan", ad: "Program ver", icon: CalendarDays },
   { id: "dosya", ad: "PDF dağıt", icon: FolderUp },
 ] as const;
@@ -38,7 +40,7 @@ export function TopluSayfasi() {
         <h1 className="mt-2 text-2xl font-extrabold">Toplu işlemler</h1>
         <p className="text-sm opacity-85">Bir sınıfa ya da seçtiğin öğrencilere tek seferde</p>
       </div>
-      <nav aria-label="Toplu işlem türü" className="grid grid-cols-2 gap-2 lg:grid-cols-6">
+      <nav aria-label="Toplu işlem türü" className="grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-7">
         {TURLER.map(({ id, ad, icon: Icon }) => (
           <button key={id} type="button" aria-current={id === tur ? "page" : undefined} onClick={() => git(id)}
             className={cn("flex items-center gap-2.5 rounded-2xl border p-3 text-left text-sm font-semibold transition-colors", id === tur ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:border-primary/40")}>
@@ -55,6 +57,7 @@ export function TopluSayfasi() {
           {tur === "odev" && <TopluOdev ogrenciler={ogrenciler.data} bitti={bitti} />}
           {tur === "deneme" && <TopluDeneme ogrenciler={ogrenciler.data} bitti={bitti} />}
           {tur === "takvim" && <TopluTakvim ogrenciler={ogrenciler.data} bitti={bitti} />}
+          {tur === "cumartesi" && <CumartesiPlani ogrenciler={ogrenciler.data} bitti={bitti} />}
           {tur === "plan" && <TopluPlan ogrenciler={ogrenciler.data} bitti={bitti} />}
           {tur === "dosya" && <TopluDosya ogrenciler={ogrenciler.data} bitti={bitti} />}
         </div>
