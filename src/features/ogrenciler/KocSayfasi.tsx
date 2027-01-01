@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BookOpenCheck, CalendarClock, CalendarDays, ChartNoAxesColumnIncreasing, ChevronRight, FileText, Lightbulb, Search, TriangleAlert, UserCheck, UserPlus, Users } from "lucide-react";
+import { BookOpenCheck, CalendarClock, CalendarDays, ChartNoAxesColumnIncreasing, ChevronDown, ChevronRight, FileText, Lightbulb, Search, TriangleAlert, UserCheck, UserPlus, Users } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
@@ -10,7 +10,7 @@ import { useHesap, useOturum } from "@/features/hesap/oturum";
 import { Lig } from "@/features/lig/Lig";
 import { supabase } from "@/lib/supabase";
 import { bugun, gunAyYaz, gunYaz } from "@/lib/tarih";
-import { hataMetni } from "@/lib/utils";
+import { cn, hataMetni } from "@/lib/utils";
 import { uyarilar, type Durum } from "./risk";
 import { dilOgrencisi } from "./sekmeler";
 import { SINAVLAR, SINIFLAR } from "./sinavlar";
@@ -69,7 +69,7 @@ export function KocSayfasi() {
   }
 
   const hepsi = ogrenciler.data ?? [];
-  const ara = arama.toLocaleLowerCase("tr");
+  const ara = arama.trim().toLocaleLowerCase("tr");
   const liste = hepsi.filter((o) => o.full_name.toLocaleLowerCase("tr").includes(ara));
   const uyari = (o: Ogrenci) => { const d = durumlar.data?.get(o.id); return d && !o.league_hidden ? uyarilar(d, bugun(), Boolean(o.user_id)) : []; };
   const dikkat = hepsi.map((o) => ({ o, u: uyari(o) })).filter((x) => x.u.length > 0).sort((a, b) => b.u.length - a.u.length);
@@ -119,22 +119,8 @@ export function KocSayfasi() {
             <Input className="pl-9" aria-label="Öğrenci ara" placeholder="Öğrenci ara" value={arama} onChange={(e) => setArama(e.target.value)} />
           </div>
           {ogrenciler.isPending && <div className="mt-3"><Yukleniyor /></div>}
-          <ul className="mt-2 divide-y">
-            {liste.map((o) => {
-              const son = durumlar.data?.get(o.id)?.last_login;
-              return (
-                <li key={o.id}>
-                  <Link to={`/koc/ogrenci/${o.id}`} className="-mx-2 flex items-center gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-muted/70">
-                    <Avatar ad={o.full_name} />
-                    <span className="min-w-0 flex-1"><span className="block font-semibold">{o.full_name}</span><span className="block text-sm text-muted-foreground">{sinifYaz(o)}</span></span>
-                    {!o.user_id ? <Etiket>Hesabı yok</Etiket> : son && <Etiket renk={son === bugun() ? "iyi" : "notr"}>{son === bugun() ? "Bugün girdi" : gunAyYaz(son)}</Etiket>}
-                    <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-          {ogrenciler.isSuccess && liste.length === 0 && <div className="mt-3"><Bos>{arama ? "Eşleşen öğrenci yok." : "Henüz öğrenci eklemedin."}</Bos></div>}
+          {liste.length > 0 && <SinifListesi key={uid} uid={uid} ogrenciler={liste} durumlar={durumlar.data} araniyor={Boolean(ara)} />}
+          {ogrenciler.isSuccess && liste.length === 0 && <div className="mt-3"><Bos>{ara ? "Eşleşen öğrenci yok." : "Henüz öğrenci eklemedin."}</Bos></div>}
         </Card>
         <div className="grid min-w-0 gap-4">
           {ogrenciler.data && durumlar.data && (
@@ -153,6 +139,60 @@ export function KocSayfasi() {
           <KocLigi ogrenciler={hepsi.filter((o) => !o.league_hidden)} />
         </div>
       </div>
+    </div>
+  );
+}
+
+/** Öğrenciler sınıf ve alana göre açılır gruplarda durur; açık gruplar bu tarayıcıda hatırlanır. Aramada eşleşen grupların hepsi açıktır. */
+function SinifListesi({ uid, ogrenciler, durumlar, araniyor }: { uid: string; ogrenciler: Ogrenci[]; durumlar?: Map<string, Durum>; araniyor: boolean }) {
+  const anahtar = `acik-siniflar-${uid}`;
+  const [acik, setAcik] = useState<string[]>(() => {
+    try { const k = JSON.parse(localStorage.getItem(anahtar) ?? "[]"); return Array.isArray(k) ? k : []; } catch { return []; }
+  });
+  const gruplar = siniflar(ogrenciler);
+  const hepsiAcik = gruplar.every(([ad]) => acik.includes(ad));
+  const degis = (yeni: string[]) => {
+    setAcik(yeni);
+    try { localStorage.setItem(anahtar, JSON.stringify(yeni)); } catch { /* hatırlanamazsa da liste çalışır */ }
+  };
+
+  return (
+    <div className="mt-3 grid gap-2">
+      {!araniyor && gruplar.length > 1 && (
+        <Button size="sm" variant="ghost" className="justify-self-end" onClick={() => degis(hepsiAcik ? [] : gruplar.map(([ad]) => ad))}>{hepsiAcik ? "Tümünü kapat" : "Tümünü aç"}</Button>
+      )}
+      {gruplar.map(([ad, uyeler], sira) => {
+        const gorunur = araniyor || gruplar.length === 1 || acik.includes(ad);
+        const giren = uyeler.filter((o) => durumlar?.get(o.id)?.last_login === bugun()).length;
+        return (
+          <section key={ad} className="overflow-hidden rounded-2xl border">
+            <h3>
+              <button type="button" aria-expanded={gorunur} aria-controls={`sinif-${sira}`} disabled={araniyor || gruplar.length === 1}
+                onClick={() => degis(acik.includes(ad) ? acik.filter((a) => a !== ad) : [...acik, ad])}
+                className="flex min-h-14 w-full items-center gap-3 bg-muted/50 px-4 py-2.5 text-left transition-colors enabled:hover:bg-muted">
+                <span className="min-w-0 flex-1"><span className="block font-bold">{ad}</span><span className="block text-sm text-muted-foreground">{uyeler.length} öğrenci</span></span>
+                {giren > 0 && <Etiket renk="iyi">{giren} bugün girdi</Etiket>}
+                {!araniyor && gruplar.length > 1 && <ChevronDown className={cn("size-5 shrink-0 text-muted-foreground transition-transform", gorunur && "rotate-180")} aria-hidden />}
+              </button>
+            </h3>
+            <ul id={`sinif-${sira}`} hidden={!gorunur} className="divide-y border-t px-4">
+              {gorunur && uyeler.map((o) => {
+                const son = durumlar?.get(o.id)?.last_login;
+                return (
+                  <li key={o.id}>
+                    <Link to={`/koc/ogrenci/${o.id}`} className="-mx-2 flex items-center gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-muted/70">
+                      <Avatar ad={o.full_name} />
+                      <span className="min-w-0 flex-1 font-semibold">{o.full_name}</span>
+                      {!o.user_id ? <Etiket>Hesabı yok</Etiket> : son && <Etiket renk={son === bugun() ? "iyi" : "notr"}>{son === bugun() ? "Bugün girdi" : gunAyYaz(son)}</Etiket>}
+                      <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        );
+      })}
     </div>
   );
 }
