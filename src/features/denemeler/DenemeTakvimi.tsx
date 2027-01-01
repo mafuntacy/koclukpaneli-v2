@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CalendarClock, Trash2 } from "lucide-react";
-import type { FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, Etiket, Hata, type Renk } from "@/components/ui/card";
 import { Field, Input, Select } from "@/components/ui/field";
@@ -9,6 +9,7 @@ import { supabase } from "@/lib/supabase";
 import { bugun, gunEkle, gunYaz } from "@/lib/tarih";
 import { hataMetni } from "@/lib/utils";
 import { denemeTurleri, TUR_ADI } from "./bolumler";
+import { CikmisIpucu, CikmisPdf } from "./CikmisPdf";
 import type { Deneme } from "./sonuc";
 import { takvimDurumu, type TakvimDenemesi } from "./takvim";
 
@@ -19,6 +20,7 @@ const DURUM: Record<ReturnType<typeof takvimDurumu>, [string, Renk]> = {
 /** Koç deneme planlar; öğrenci günü gelen denemeyi "çözdüm" diye işaretler. */
 export function DenemeTakvimi({ ogrenci, koc, denemeler }: { ogrenci: Ogrenci; koc: boolean; denemeler: Deneme[] }) {
   const queryClient = useQueryClient();
+  const [ad, setAd] = useState("");
   const queryKey = ["deneme-takvimi", ogrenci.id];
   const takvim = useQuery({
     queryKey,
@@ -51,6 +53,7 @@ export function DenemeTakvimi({ ogrenci, koc, denemeler }: { ogrenci: Ogrenci; k
       <li key={t.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3">
         <div className="min-w-0 flex-1 basis-40"><p className="font-semibold">{t.name}</p><p className="text-sm text-muted-foreground">{t.kind} · {gunYaz(t.exam_date)}</p></div>
         <Etiket renk={DURUM[durum][1]}>{DURUM[durum][0]}</Etiket>
+        <CikmisPdf ad={t.name} />
         {koc && (
           <>
             <Select className="h-9 w-32" aria-label={`${t.name} durumu`} value={t.coach_status ?? ""} onChange={(e) => islem.mutate({ tur: "durum", id: t.id, durum: e.target.value || null })}>
@@ -71,12 +74,13 @@ export function DenemeTakvimi({ ogrenci, koc, denemeler }: { ogrenci: Ogrenci; k
         <form className="mb-3 grid items-end gap-3 sm:grid-cols-[auto_auto_1fr_auto]" onSubmit={(e: FormEvent<HTMLFormElement>) => {
           e.preventDefault();
           const f = e.currentTarget;
-          islem.mutate({ tur: "ekle", form: new FormData(f) }, { onSuccess: () => f.reset() });
+          islem.mutate({ tur: "ekle", form: new FormData(f) }, { onSuccess: () => { f.reset(); setAd(""); } });
         }}>
           <Field label="Tarih"><Input name="tarih" type="date" required defaultValue={bugun()} /></Field>
           <Field label="Tür"><Select name="tur">{denemeTurleri(ogrenci.exam_type).map((t) => <option key={t}>{TUR_ADI[t]}</option>)}</Select></Field>
-          <Field label="Deneme adı"><Input name="ad" required maxLength={150} /></Field>
+          <Field label="Deneme adı"><Input name="ad" required maxLength={150} onChange={(e) => setAd(e.target.value)} /></Field>
           <Button type="submit" className="h-11" disabled={islem.isPending}>Ekle</Button>
+          <div className="empty:hidden sm:col-span-full"><CikmisIpucu ad={ad} /></div>
         </form>
       )}
       {hata && <Hata>{hataMetni(hata)}</Hata>}

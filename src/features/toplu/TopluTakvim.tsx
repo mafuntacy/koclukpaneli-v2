@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, Hata } from "@/components/ui/card";
 import { Field, Input, Select } from "@/components/ui/field";
 import { denemeTurleri, TUR_ADI } from "@/features/denemeler/bolumler";
+import { CikmisIpucu } from "@/features/denemeler/CikmisPdf";
 import type { OgrenciKaydi } from "@/features/ogrenciler/useOgrencilerim";
 import { supabase } from "@/lib/supabase";
 import { bugun } from "@/lib/tarih";
@@ -15,6 +16,7 @@ import { OgrenciSecici } from "./OgrenciSecici";
 export function TopluTakvim({ ogrenciler, bitti }: { ogrenciler: OgrenciKaydi[]; bitti: (m: string) => void }) {
   const queryClient = useQueryClient();
   const [secili, setSecili] = useState(new Set<string>());
+  const [ad, setAd] = useState("");
   const hedef = secili.size ? ogrenciler.filter((o) => secili.has(o.id)) : ogrenciler;
   const turler = [...new Set(hedef.flatMap((o) => denemeTurleri(o.exam_type)))];
   const ekle = useMutation({
@@ -36,8 +38,9 @@ export function TopluTakvim({ ogrenciler, bitti }: { ogrenciler: OgrenciKaydi[];
         <div className="grid gap-4 sm:grid-cols-3">
           <Field label="Tarih"><Input name="tarih" type="date" required min={bugun()} /></Field>
           <Field label="Tür"><Select name="tur">{turler.map((t) => <option key={t}>{TUR_ADI[t]}</option>)}</Select></Field>
-          <Field label="Deneme adı"><Input name="ad" required maxLength={150} /></Field>
+          <Field label="Deneme adı"><Input name="ad" required maxLength={150} onChange={(e) => setAd(e.target.value)} /></Field>
         </div>
+        <CikmisIpucu ad={ad} />
         {ekle.error && <Hata>{hataMetni(ekle.error)}</Hata>}
         <div><Button type="submit" disabled={ekle.isPending || secili.size === 0}>{secili.size ? `${secili.size} öğrencinin takvimine ekle` : "Öğrenci seç"}</Button></div>
       </form>
