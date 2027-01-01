@@ -1,4 +1,6 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
+import { TUR_ADI } from "./bolumler";
 import { takvimDurumu, type TakvimDenemesi } from "./takvim";
 
 const t: TakvimDenemesi = { id: "1", exam_date: "2026-12-10", kind: "TYT", name: "3D", coach_status: null, marked_solved: false };
@@ -16,4 +18,9 @@ test("art arda iki çıkmış sınavdan yalnız sonucu girilen çözülmüş say
   const sonuc = [{ kind: "ydt" as const, exam_date: "2027-01-10", name: "ydt 2023" }];
   expect(takvimDurumu({ ...t, kind: "YDT", name: "2018 YDT", exam_date: "2027-01-09" }, sonuc, "2027-01-20")).toBe("cozulmedi");
   expect(takvimDurumu({ ...t, kind: "YDT", name: "2023 YDT", exam_date: "2027-01-10" }, sonuc, "2027-01-20")).toBe("cozuldu");
+});
+
+test("veritabanındaki tür adları TUR_ADI ile aynı", () => {
+  const sql = readFileSync("supabase/migrations/20270101210000_deneme_hatirlatmalari.sql", "utf8").split("$$")[1]!;
+  expect(Object.fromEntries([...sql.matchAll(/when '(\w+)' then '([^']+)'/g)].map((m) => [m[1], m[2]]))).toEqual(TUR_ADI);
 });
