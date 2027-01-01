@@ -1,5 +1,6 @@
 /**
  * Soru kitapçığının tamamı ÖSYM sitesinde açık olan çıkmış İngilizce sınavları.
+ * 2009 ve öncesindeki "YDS" üniversite giriş sınavıdır (100 soru), 2013'te başlayan YDS'den ayrıdır. Yılları çakışmaz.
  * ÖSYM 2022'den beri YDS ve YÖKDİL'in yalnızca %10'unu yayımlıyor: o PDF'ler eklenmez.
  */
 export type CikmisSinav = {
@@ -17,6 +18,11 @@ export type CikmisSinav = {
 const O = "https://dokuman.osym.gov.tr/pdfdokuman/";
 
 export const CIKMIS: CikmisSinav[] = [
+  { sinav: "yds", yil: 2001, donem: ["haziran"], ad: "2001 YDS (üniversite sınavı)", pdf: "https://dokuman.osym.gov.tr/web/eskidosyalar/1392.PDF" },
+  { sinav: "yds", yil: 2006, donem: ["haziran"], ad: "2006 YDS (üniversite sınavı)", pdf: O + "arsiv/2006YDS/yds_ingilizce.pdf" },
+  { sinav: "yds", yil: 2007, donem: ["haziran"], ad: "2007 YDS (üniversite sınavı)", pdf: O + "arsiv/2007YDS/yds2007ingilizce.pdf" },
+  { sinav: "yds", yil: 2008, donem: ["haziran"], ad: "2008 YDS (üniversite sınavı)", pdf: O + "arsiv/2008/2008YDS/yds2008ingilizce.pdf" },
+  { sinav: "yds", yil: 2009, donem: ["haziran"], ad: "2009 YDS (üniversite sınavı)", pdf: O + "arsiv/2009/2009YDS/yds2009ingilizce.pdf" },
   { sinav: "yds", yil: 2013, donem: ["ilkbahar", "nisan"], ad: "2013 YDS İlkbahar", pdf: "https://dokuman.osym.gov.tr/web/eskidosyalar/2434.pdf" },
   { sinav: "yds", yil: 2013, donem: ["sonbahar", "eylul"], ad: "2013 YDS Sonbahar", pdf: O + "2013/YDS/SONBAHAR/2013_YDS_SONBAHAR_INGILIZCE.pdf" },
   { sinav: "yds", yil: 2014, donem: ["ilkbahar", "nisan"], ad: "2014 YDS İlkbahar", pdf: O + "2014/YDS/2014_YDS_ILKBAHAR_INGILIZCE.pdf" },
@@ -45,6 +51,9 @@ export const CIKMIS: CikmisSinav[] = [
   { sinav: "ydt", yil: 2024, donem: ["haziran"], ad: "2024 YDT", pdf: O + "2024/YKS/TSK/yks_ydt_ing_2024_kitapcik_Sp865a.pdf" },
   { sinav: "ydt", yil: 2025, donem: ["haziran"], ad: "2025 YDT", pdf: O + "2025/YKS/TSK/yks_ydt_ing_2025_kitapcik_Si42.pdf" },
   { sinav: "ydt", yil: 2026, donem: ["haziran"], ad: "2026 YDT", pdf: "https://cdn.osym.gov.tr/pdfdokuman/2026/YKS/TSK/ydt_ing_2026_kitapcik_Di55.pdf" },
+  { sinav: "lys5", yil: 2010, donem: ["haziran"], ad: "2010 LYS-5", pdf: "https://dokuman.osym.gov.tr/web/eskidosyalar/293.pdf" },
+  { sinav: "lys5", yil: 2012, donem: ["haziran"], ad: "2012 LYS-5", pdf: "https://dokuman.osym.gov.tr/web/eskidosyalar/192.pdf" },
+  { sinav: "lys5", yil: 2013, donem: ["haziran"], ad: "2013 LYS-5", pdf: "https://dokuman.osym.gov.tr/web/eskidosyalar/154.pdf" },
   { sinav: "lys5", yil: 2014, donem: ["haziran"], ad: "2014 LYS-5", pdf: O + "2014/LYS/sorucevap/2014LYS-5ingilizce22062014.pdf" },
   { sinav: "lys5", yil: 2015, donem: ["haziran"], ad: "2015 LYS-5", pdf: O + "2015/LYS/Sorular/LYS5_INGILIZCE30062015.pdf" },
   { sinav: "lys5", yil: 2016, donem: ["haziran"], ad: "2016 LYS-5", pdf: O + "2016/LYS/Sorular/LYS5_INGILIZCE26062016.pdf" },

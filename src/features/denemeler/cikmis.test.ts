@@ -45,3 +45,11 @@ test("takvimdeki gerçek adlar", () => {
   expect(cikmisBul("YÖKDİL 2019")).toEqual([]);
   expect(sayi("YDS 2026")).toBe(0);
 });
+
+test("2014 öncesi üniversite sınavları", () => {
+  const pdf = (ad: string) => cikmisKesin(ad).map((c) => c.pdf).join();
+  for (const ad of ["2008 YDS", "YDS 2008 İngilizce", "2008 ÖSS Dil", "2008 ÖSYS YDS"]) expect(pdf(ad), ad).toContain("yds2008ingilizce.pdf");
+  for (const ad of ["2012 LYS-5", "LYS 5 2012", "2012 LYS İngilizce"]) expect(pdf(ad), ad).toContain("/192.pdf");
+  expect(pdf("2016 LYS-5 İngilizce")).toContain("LYS5_INGILIZCE26062016");
+  for (const ad of ["2012 LYS", "2008 ÖSS", "2005 YDS", "2011 LYS-5", "2008 YDS sonbahar"]) expect(pdf(ad), ad).toBe("");
+});

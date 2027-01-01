@@ -5,7 +5,7 @@ const sade = (s: string) => ` ${s.normalize("NFC").toLocaleLowerCase("tr").repla
 
 const DONEMLER = new Set(["ilkbahar", "sonbahar", "ocak", "subat", "mart", "nisan", "mayis", "haziran", "temmuz", "agustos", "eylul", "ekim", "kasim", "aralik", "1", "2", "3", "4"]);
 const ALANLAR = new Set(["fen", "sosyal", "saglik"]);
-const DOLGU = new Set(["osym", "yks", "cikmis", "soru", "sorular", "sorulari", "sinav", "sinavi", "donem", "donemi", "ingilizce", "dil", "bilimleri", "deneme", "denemesi", "orijinal", "gercek"]);
+const DOLGU = new Set(["osym", "osys", "oss", "lys", "universite", "yabanci", "test", "testi", "yks", "cikmis", "soru", "sorular", "sorulari", "sinav", "sinavi", "donem", "donemi", "ingilizce", "dil", "bilimleri", "deneme", "denemesi", "orijinal", "gercek"]);
 
 export type Aranan = { sinav: CikmisSinav["sinav"]; yil: number; donem: string[]; alan?: CikmisSinav["alan"] };
 
@@ -18,6 +18,11 @@ export function adiOku(ad: string): Aranan | null {
     else if (DONEMLER.has(k)) donem.push(k);
     else if (ALANLAR.has(k)) alanlar.push(k);
     else if (!DOLGU.has(k)) return null;
+  }
+  // "2008 ÖSS Dil" o yılların YDS'si, "2012 LYS İngilizce" LYS-5'tir.
+  if (!sinavlar.length && / (dil|ingilizce) /.test(sade(ad))) {
+    if (/ oss /.test(sade(ad))) sinavlar.push("yds");
+    else if (/ lys /.test(sade(ad))) sinavlar.push("lys5");
   }
   if (sinavlar.length !== 1 || yillar.length !== 1 || alanlar.length > 1) return null;
   return { sinav: sinavlar[0]!, yil: yillar[0]!, donem, alan: alanlar[0] as Aranan["alan"] };
