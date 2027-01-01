@@ -44,3 +44,9 @@ export function cikmisKesin(ad: string, liste?: CikmisSinav[]): CikmisSinav[] {
 
 /** ÖSYM'nin yalnızca %10'unu yayımladığı sınav mı? */
 export const kismenAcik = (a: Aranan) => (a.sinav === "yds" || a.sinav === "yokdil") && a.yil >= 2022;
+
+/** Adın hangi çıkmış sınav olduğu. Alanı yazılmamış YÖKDİL, sınıfın çözdüğü sosyal alanı sayılır. */
+export function sinavBul(ad: string): CikmisSinav | undefined {
+  const b = cikmisKesin(ad);
+  return b.length > 1 ? b.find((c) => c.alan === "sosyal") : b[0];
+}

@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
-import { cikmisKesin } from "./cikmis";
-import { belirsizler, cumartesiler, planla, SIRALI, sinavBul } from "./cumartesi";
+import { cikmisKesin, sinavBul } from "./cikmis";
+import { belirsizler, cumartesiler, planla, SIRALI } from "./cumartesi";
 
 const k = (...adlar: string[]) => adlar.map((ad) => ({ ad, tarih: "2026-11-01" }));
 const gunler = (n: number) => cumartesiler("2027-01-09", "2040-01-01").slice(0, n);

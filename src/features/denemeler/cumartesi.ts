@@ -1,6 +1,6 @@
 import { gunEkle } from "@/lib/tarih";
 import { TUR_ADI } from "./bolumler";
-import { cikmisBul, cikmisKesin } from "./cikmis";
+import { cikmisBul, sinavBul } from "./cikmis";
 import { CIKMIS, type CikmisSinav } from "./cikmisListe";
 
 /** Öğrencilerin takviminden ya da sonuçlarından gelen deneme adı. */
@@ -23,11 +23,6 @@ export const SIRALI = [...CIKMIS].sort((a, b) => grup(a) - grup(b) || b.yil - a.
 /** Sınava en yakın haftalara saklanan en güncel YDT'ler. */
 const saklanir = (c: CikmisSinav) => c.sinav === "ydt" && c.yil >= 2025;
 
-/** Adın hangi çıkmış sınav olduğu. Alanı yazılmamış YÖKDİL, sınıfın çözdüğü sosyal alanı sayılır. */
-export function sinavBul(ad: string): CikmisSinav | undefined {
-  const b = cikmisKesin(ad);
-  return b.length > 1 ? b.find((c) => c.alan === "sosyal") : b[0];
-}
 /** "2017 LYS-5 (2. tur)" ikinci turdur; yazmıyorsa ilk. */
 const turNo = (ad: string) => Number(/\((\d+)\. tur\)/.exec(ad)?.[1] ?? 1);
 
