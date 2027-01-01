@@ -8,7 +8,7 @@ import { denemeNeti, netFarki, netYaz, type Deneme } from "@/features/denemeler/
 import { sinavAdi, sinifAdi, type Ogrenci } from "@/features/ogrenciler/sinavlar";
 import { gorevOzeti, type Gorev, type Plan } from "@/features/program/program";
 import { bugun, gunAyYaz, gunYaz, tarihYaz } from "@/lib/tarih";
-import { dersOzeti, netEgilimi, raporOzeti, sureYaz, type Aralik, type Rapor } from "./rapor";
+import { ayOrtalamalari, dersOzeti, netEgilimi, oncekiAyAdi, raporOzeti, sureYaz, type Aralik, type Rapor } from "./rapor";
 
 const KOYU: [number, number, number] = [11, 58, 69], ANA: [number, number, number] = [15, 118, 110], SOLUK: [number, number, number] = [95, 112, 117];
 const KENAR = 14, EN = 210, IC = EN - 2 * KENAR;
@@ -98,11 +98,18 @@ function raporSayfasi(doc: jsPDF, r: Rapor, a: Aralik) {
   const o = raporOzeti(r, a);
   let y = baslik(doc, r.ogrenci.full_name, [r.ogrenci.grade && sinifAdi(r.ogrenci.grade), sinavAdi(r.ogrenci.exam_type)].filter(Boolean).join(", "), `${RAPOR_ADI[a.tur]}, ${a.ad}`);
   y = kutular(doc, y, [
-    [String(o.soru), "çözülen soru"], [sureYaz(o.dakika), "çalışma süresi"], [o.uyum === null ? "-" : `%${o.uyum}`, o.gorev ? `program (${o.biten}/${o.gorev})` : "program yok"],
+    [String(o.soru), "çözülen soru"], [sureYaz(o.dakika), "kaydedilen süre"], [o.uyum === null ? "-" : `%${o.uyum}`, o.gorev ? `program (${o.biten}/${o.gorev})` : "program yok"],
     [o.odev ? `${o.teslim}/${o.odev}` : "-", "teslim edilen ödev"], [String(o.deneme), "deneme"],
   ]);
   const egilim = netEgilimi(r.denemeler);
   if (egilim) y = netCizgisi(doc, y, egilim);
+
+  const ortalar = a.tur === "ay" ? ayOrtalamalari(r, a) : [];
+  if (ortalar.length)
+    y = tablo(doc, y, "Deneme ortalamaları", ["Tür", "Deneme", "Ortalama net", `${oncekiAyAdi(a)} ortalaması`, "Fark"], ortalar.map((x) => {
+      const fark = x.onceki === null ? null : Math.round((x.ort - x.onceki) * 10) / 10;
+      return [TUR_ADI[x.tur], x.adet, netYaz(x.ort), x.onceki === null ? "" : netYaz(x.onceki), fark === null ? "" : `${fark > 0 ? "+" : ""}${netYaz(fark)}`];
+    }));
 
   const yeniden = [...r.denemeler].reverse() as Deneme[];
   const donemde = yeniden.map((d, i) => ({ d, i })).filter(({ d }) => d.exam_date >= a.bas);

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { aralikBul, aralikKaydir, dersOzeti, netEgilimi, raporOzeti, sureYaz, waTelefon, type Rapor } from "./rapor";
+import { aralikBul, aralikKaydir, ayOrtalamalari, dersOzeti, netEgilimi, raporOzeti, sureYaz, veliMesaji, waTelefon, type Rapor } from "./rapor";
 
 const g = (task_date: string, completed: boolean, solved: number | null = null) => ({ task_date, completed, solved, minutes: solved, subject: "TYT Türkçe", topic: "Paragraf" });
 const d = (exam_date: string, kind: "tyt" | "brans", correct: number) => ({ id: exam_date, kind, name: "D", exam_date, correct, wrong: 4, total: null, exam_sections: [] });
@@ -26,4 +26,12 @@ test("ders özeti ve net eğilimi", () => {
 test("telefon ve süre biçimi", () => {
   expect(["0532 111 22 33", "+90 532 111 22 33", "5321112233", null].map(waTelefon)).toEqual(["905321112233", "905321112233", "905321112233", ""]);
   expect([45, 60, 135].map(sureYaz)).toEqual(["45 dk", "1 sa", "2 sa 15 dk"]);
+});
+test("aylık veli mesajı ortalamayı önceki ayla karşılaştırır", () => {
+  const ay = aralikBul("ay", "2026-12-15");
+  expect(ayOrtalamalari(r, ay)).toEqual([{ tur: "tyt", adet: 1, ort: 69, onceki: 59 }]);
+  const m = veliMesaji(r, ay);
+  expect(m).toContain("A B için Aralık 2026 raporu");
+  expect(m).toContain("• Deneme: 2\n   TYT: ortalama 69 net (1 deneme, Kasım ortalaması 59)");
+  expect(m).not.toContain("süresi");
 });

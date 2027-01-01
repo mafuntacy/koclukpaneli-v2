@@ -1,4 +1,5 @@
-import { denemeNeti, type Deneme } from "@/features/denemeler/sonuc";
+import { TUR_ADI } from "@/features/denemeler/bolumler";
+import { denemeNeti, netYaz, type Deneme } from "@/features/denemeler/sonuc";
 import type { Ogrenci } from "@/features/ogrenciler/sinavlar";
 import { supabase } from "@/lib/supabase";
 import { bugun, gunAyYaz, gunEkle, haftaBasi } from "@/lib/tarih";
@@ -69,12 +70,32 @@ export function netEgilimi(denemeler: RaporDenemesi[], enCok = 10) {
   return { tur, noktalar: denemeler.filter((d) => d.kind === tur).slice(-enCok).map((d) => ({ tarih: d.exam_date, net: Math.round(denemeNeti(d as Deneme) * 100) / 100 })) };
 }
 
+/** Bir ayın deneme türlerine göre ortalama netleri ve önceki ayın ortalaması. Branş ve kazanım denemeleri dersten derse değiştiği için katılmaz. */
+export function ayOrtalamalari(r: Rapor, a: Aralik) {
+  const onceki = aralikKaydir(a, -1);
+  const ortalama = (tur: RaporDenemesi["kind"], x: Aralik) => {
+    const l = r.denemeler.filter((d) => d.kind === tur && d.exam_date >= x.bas && d.exam_date <= x.son);
+    return { adet: l.length, ort: l.length ? Math.round((l.reduce((t, d) => t + denemeNeti(d as Deneme), 0) / l.length) * 10) / 10 : null };
+  };
+  const turler = [...new Set(r.denemeler.filter((d) => d.exam_date >= a.bas && d.kind !== "brans" && d.kind !== "kazanim").map((d) => d.kind))];
+  return turler.map((tur) => ({ tur, adet: ortalama(tur, a).adet, ort: ortalama(tur, a).ort!, onceki: ortalama(tur, onceki).ort })).sort((x, y) => y.adet - x.adet);
+}
+/** "Ekim" */
+export const oncekiAyAdi = (a: Aralik) => aralikKaydir(a, -1).ad.split(" ")[0]!;
+
+export const kayitVar = (r: Rapor, a: Aralik) => { const o = raporOzeti(r, a); return o.biten + o.odev + o.deneme > 0; };
+
 export function veliMesaji(r: Rapor, a: Aralik): string {
   const o = raporOzeti(r, a);
+  const ay = a.tur === "ay";
   return [
-    `Merhaba, ${r.ogrenci.full_name} için ${a.ad} özeti:`, "",
+    `Merhaba, ${r.ogrenci.full_name} için ${a.ad} ${ay ? "raporu" : "özeti"}:`, "",
     `• Program: ${o.gorev ? `${o.biten}/${o.gorev} görev (%${o.uyum})` : "bu dönemde program yok"}`,
-    `• Çözülen soru: ${o.soru}`, `• Çalışma süresi: ${sureYaz(o.dakika)}`, `• Ödev: ${o.odev ? `${o.teslim}/${o.odev} teslim` : "yok"}`,
+    `• Ödev: ${o.odev ? `${o.teslim}/${o.odev} teslim` : "yok"}`, `• Çözülen soru: ${o.soru.toLocaleString("tr-TR")}`,
+    // Süreyi girmek isteğe bağlı: aylık toplamda eksik girişler veliyi yanıltır.
+    ...(ay ? [] : [`• Çalışma süresi: ${sureYaz(o.dakika)}`]),
+    ...(ay ? [`• Deneme: ${o.deneme || "yok"}`, ...ayOrtalamalari(r, a).map((x) =>
+      `   ${TUR_ADI[x.tur]}: ortalama ${netYaz(x.ort)} net (${x.adet} deneme${x.onceki === null ? "" : `, ${oncekiAyAdi(a)} ortalaması ${netYaz(x.onceki)}`})`)] : []),
   ].join("\n");
 }
 
