@@ -11,6 +11,8 @@ export type CikmisSinav = {
   alan?: "fen" | "sosyal" | "saglik";
   ad: string;
   pdf: string;
+  /** Cevaplar kitapçığın içinde değilse ÖSYM'nin ayrı yayımladığı anahtar. */
+  anahtar?: string;
   /** Aynı yılda listede olmayan başka bir sınav daha var: dönem yazılmadan eşleşmez. */
   digerDonem?: boolean;
 };
@@ -18,11 +20,17 @@ export type CikmisSinav = {
 const O = "https://dokuman.osym.gov.tr/pdfdokuman/";
 
 export const CIKMIS: CikmisSinav[] = [
-  { sinav: "yds", yil: 2001, donem: ["haziran"], ad: "2001 YDS (üniversite sınavı)", pdf: "https://dokuman.osym.gov.tr/web/eskidosyalar/1392.PDF" },
-  { sinav: "yds", yil: 2006, donem: ["haziran"], ad: "2006 YDS (üniversite sınavı)", pdf: O + "arsiv/2006YDS/yds_ingilizce.pdf" },
-  { sinav: "yds", yil: 2007, donem: ["haziran"], ad: "2007 YDS (üniversite sınavı)", pdf: O + "arsiv/2007YDS/yds2007ingilizce.pdf" },
-  { sinav: "yds", yil: 2008, donem: ["haziran"], ad: "2008 YDS (üniversite sınavı)", pdf: O + "arsiv/2008/2008YDS/yds2008ingilizce.pdf" },
-  { sinav: "yds", yil: 2009, donem: ["haziran"], ad: "2009 YDS (üniversite sınavı)", pdf: O + "arsiv/2009/2009YDS/yds2009ingilizce.pdf" },
+  // 2000'de üç dil tek dosyadadır: bağlantı İngilizce sayfasını açar.
+  { sinav: "yds", yil: 2000, donem: ["haziran"], ad: "2000 YDS (üniversite sınavı)", pdf: "https://dokuman.osym.gov.tr/web/eskidosyalar/1531.pdf#page=41", anahtar: "https://dokuman.osym.gov.tr/web/eskidosyalar/1531.pdf#page=65" },
+  { sinav: "yds", yil: 2001, donem: ["haziran"], ad: "2001 YDS (üniversite sınavı)", pdf: "https://dokuman.osym.gov.tr/web/eskidosyalar/1392.PDF", anahtar: "https://dokuman.osym.gov.tr/web/eskidosyalar/1394.PDF#page=3" },
+  { sinav: "yds", yil: 2002, donem: ["haziran"], ad: "2002 YDS (üniversite sınavı)", pdf: "https://dokuman.osym.gov.tr/web/eskidosyalar/1197.pdf", anahtar: "https://dokuman.osym.gov.tr/web/eskidosyalar/1201.pdf" },
+  { sinav: "yds", yil: 2003, donem: ["haziran"], ad: "2003 YDS (üniversite sınavı)", pdf: "https://dokuman.osym.gov.tr/web/eskidosyalar/995.pdf", anahtar: "https://dokuman.osym.gov.tr/web/eskidosyalar/999.pdf" },
+  { sinav: "yds", yil: 2004, donem: ["haziran"], ad: "2004 YDS (üniversite sınavı)", pdf: "https://dokuman.osym.gov.tr/web/eskidosyalar/820.pdf", anahtar: "https://dokuman.osym.gov.tr/web/eskidosyalar/824.pdf" },
+  { sinav: "yds", yil: 2005, donem: ["haziran"], ad: "2005 YDS (üniversite sınavı)", pdf: "https://dokuman.osym.gov.tr/web/eskidosyalar/616.pdf", anahtar: "https://dokuman.osym.gov.tr/web/eskidosyalar/620.pdf" },
+  { sinav: "yds", yil: 2006, donem: ["haziran"], ad: "2006 YDS (üniversite sınavı)", pdf: O + "arsiv/2006YDS/yds_ingilizce.pdf", anahtar: O + "arsiv/2006YDS/yds_ingilizce_cevap_anahtari.pdf" },
+  { sinav: "yds", yil: 2007, donem: ["haziran"], ad: "2007 YDS (üniversite sınavı)", pdf: O + "arsiv/2007YDS/yds2007ingilizce.pdf", anahtar: O + "arsiv/2007YDS/yds2007ingilizcecevapanahtari.pdf" },
+  { sinav: "yds", yil: 2008, donem: ["haziran"], ad: "2008 YDS (üniversite sınavı)", pdf: O + "arsiv/2008/2008YDS/yds2008ingilizce.pdf", anahtar: O + "arsiv/2008/2008YDS/yds2008ingilizcecevapanahtari.pdf" },
+  { sinav: "yds", yil: 2009, donem: ["haziran"], ad: "2009 YDS (üniversite sınavı)", pdf: O + "arsiv/2009/2009YDS/yds2009ingilizce.pdf", anahtar: O + "arsiv/2009/2009YDS/yds2009ingilizcecevapanahtari.pdf" },
   { sinav: "yds", yil: 2013, donem: ["ilkbahar", "nisan"], ad: "2013 YDS İlkbahar", pdf: "https://dokuman.osym.gov.tr/web/eskidosyalar/2434.pdf" },
   { sinav: "yds", yil: 2013, donem: ["sonbahar", "eylul"], ad: "2013 YDS Sonbahar", pdf: O + "2013/YDS/SONBAHAR/2013_YDS_SONBAHAR_INGILIZCE.pdf" },
   { sinav: "yds", yil: 2014, donem: ["ilkbahar", "nisan"], ad: "2014 YDS İlkbahar", pdf: O + "2014/YDS/2014_YDS_ILKBAHAR_INGILIZCE.pdf" },
@@ -51,7 +59,7 @@ export const CIKMIS: CikmisSinav[] = [
   { sinav: "ydt", yil: 2024, donem: ["haziran"], ad: "2024 YDT", pdf: O + "2024/YKS/TSK/yks_ydt_ing_2024_kitapcik_Sp865a.pdf" },
   { sinav: "ydt", yil: 2025, donem: ["haziran"], ad: "2025 YDT", pdf: O + "2025/YKS/TSK/yks_ydt_ing_2025_kitapcik_Si42.pdf" },
   { sinav: "ydt", yil: 2026, donem: ["haziran"], ad: "2026 YDT", pdf: "https://cdn.osym.gov.tr/pdfdokuman/2026/YKS/TSK/ydt_ing_2026_kitapcik_Di55.pdf" },
-  { sinav: "lys5", yil: 2010, donem: ["haziran"], ad: "2010 LYS-5", pdf: "https://dokuman.osym.gov.tr/web/eskidosyalar/293.pdf" },
+  { sinav: "lys5", yil: 2010, donem: ["haziran"], ad: "2010 LYS-5", pdf: "https://dokuman.osym.gov.tr/web/eskidosyalar/293.pdf", anahtar: "https://dokuman.osym.gov.tr/web/eskidosyalar/297.pdf" },
   { sinav: "lys5", yil: 2012, donem: ["haziran"], ad: "2012 LYS-5", pdf: "https://dokuman.osym.gov.tr/web/eskidosyalar/192.pdf" },
   { sinav: "lys5", yil: 2013, donem: ["haziran"], ad: "2013 LYS-5", pdf: "https://dokuman.osym.gov.tr/web/eskidosyalar/154.pdf" },
   { sinav: "lys5", yil: 2014, donem: ["haziran"], ad: "2014 LYS-5", pdf: O + "2014/LYS/sorucevap/2014LYS-5ingilizce22062014.pdf" },
@@ -73,12 +81,12 @@ export const CIKMIS: CikmisSinav[] = [
   { sinav: "yokdil", yil: 2021, donem: ["sonbahar", "agustos", "2"], alan: "fen", ad: "2021 YÖKDİL Sonbahar Fen", pdf: O + "2021/YOKDIL-2/CS/YOKDIL2_Ingilizce_fen.pdf" },
   { sinav: "yokdil", yil: 2021, donem: ["sonbahar", "agustos", "2"], alan: "sosyal", ad: "2021 YÖKDİL Sonbahar Sosyal", pdf: O + "2021/YOKDIL-2/CS/YOKDIL2_Ingilizce_sosyalbilim.pdf" },
   { sinav: "yokdil", yil: 2021, donem: ["sonbahar", "agustos", "2"], alan: "saglik", ad: "2021 YÖKDİL Sonbahar Sağlık", pdf: O + "2021/YOKDIL-2/CS/YOKDIL2_Ingilizce_saglikbilim.pdf" },
-  { sinav: "kpds", yil: 2006, donem: ["ilkbahar", "mayis"], ad: "2006 KPDS İlkbahar", pdf: O + "arsiv/2006KPDSMAYIS/INGILIZCE/kpds2006mayisingilizce.pdf" },
-  { sinav: "kpds", yil: 2006, donem: ["sonbahar", "kasim"], ad: "2006 KPDS Sonbahar", pdf: O + "arsiv/2006KPDSKASIM/INGILIZCE/kpds2006kasimingilizce.pdf" },
-  { sinav: "kpds", yil: 2007, donem: ["ilkbahar", "mayis"], ad: "2007 KPDS İlkbahar", pdf: O + "arsiv/2007KPDSMAYIS/INGILIZCE/kpds2007mayisingilizce.pdf" },
-  { sinav: "kpds", yil: 2007, donem: ["sonbahar", "kasim"], ad: "2007 KPDS Sonbahar", pdf: O + "arsiv/2007KPDSKASIM/INGILIZCE/kpds2007kasimingilizce.pdf" },
-  { sinav: "kpds", yil: 2008, donem: ["ilkbahar", "mayis"], ad: "2008 KPDS İlkbahar", pdf: O + "arsiv/2008/KPDS2008MAYIS/INGILIZCE/kpds2008mayisingilizce.pdf" },
-  { sinav: "kpds", yil: 2008, donem: ["sonbahar", "kasim"], ad: "2008 KPDS Sonbahar", pdf: O + "arsiv/2008/2008KPDSKASIM/INGILIZCE/kpds2008kasimingilizce.pdf" },
+  { sinav: "kpds", yil: 2006, donem: ["ilkbahar", "mayis"], ad: "2006 KPDS İlkbahar", pdf: O + "arsiv/2006KPDSMAYIS/INGILIZCE/kpds2006mayisingilizce.pdf", anahtar: O + "arsiv/2006KPDSMAYIS/INGILIZCE/kpds2006mayisingilizcecevapanahtari.pdf" },
+  { sinav: "kpds", yil: 2006, donem: ["sonbahar", "kasim"], ad: "2006 KPDS Sonbahar", pdf: O + "arsiv/2006KPDSKASIM/INGILIZCE/kpds2006kasimingilizce.pdf", anahtar: O + "arsiv/2006KPDSKASIM/INGILIZCE/kpds2006kasimingilizcecevapanahtari.pdf" },
+  { sinav: "kpds", yil: 2007, donem: ["ilkbahar", "mayis"], ad: "2007 KPDS İlkbahar", pdf: O + "arsiv/2007KPDSMAYIS/INGILIZCE/kpds2007mayisingilizce.pdf", anahtar: O + "arsiv/2007KPDSMAYIS/INGILIZCE/kpds2007mayisingilizcecevapanahtari.pdf" },
+  { sinav: "kpds", yil: 2007, donem: ["sonbahar", "kasim"], ad: "2007 KPDS Sonbahar", pdf: O + "arsiv/2007KPDSKASIM/INGILIZCE/kpds2007kasimingilizce.pdf", anahtar: O + "arsiv/2007KPDSKASIM/INGILIZCE/kpds2007kasimingilizcecevapanahtari.pdf" },
+  { sinav: "kpds", yil: 2008, donem: ["ilkbahar", "mayis"], ad: "2008 KPDS İlkbahar", pdf: O + "arsiv/2008/KPDS2008MAYIS/INGILIZCE/kpds2008mayisingilizce.pdf", anahtar: O + "arsiv/2008/KPDS2008MAYIS/INGILIZCE/kpds2008mayisingilizcecevapanahtari.pdf" },
+  { sinav: "kpds", yil: 2008, donem: ["sonbahar", "kasim"], ad: "2008 KPDS Sonbahar", pdf: O + "arsiv/2008/2008KPDSKASIM/INGILIZCE/kpds2008kasimingilizce.pdf", anahtar: O + "arsiv/2008/2008KPDSKASIM/INGILIZCE/kpds2008kasimingilizcecevapanahtari.pdf" },
   { sinav: "kpds", yil: 2012, donem: ["ilkbahar", "mayis"], ad: "2012 KPDS İlkbahar", pdf: "https://dokuman.osym.gov.tr/web/eskidosyalar/2298.pdf" },
   { sinav: "kpds", yil: 2012, donem: ["sonbahar", "kasim"], ad: "2012 KPDS Sonbahar", pdf: "https://dokuman.osym.gov.tr/web/eskidosyalar/2318.pdf" },
 ];

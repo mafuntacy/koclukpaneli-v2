@@ -53,7 +53,7 @@ export function DenemeTakvimi({ ogrenci, koc, denemeler }: { ogrenci: Ogrenci; k
       <li key={t.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3">
         <div className="min-w-0 flex-1 basis-40"><p className="font-semibold">{t.name}</p><p className="text-sm text-muted-foreground">{t.kind} · {gunYaz(t.exam_date)}</p></div>
         <Etiket renk={DURUM[durum][1]}>{DURUM[durum][0]}</Etiket>
-        <CikmisPdf ad={t.name} />
+        <CikmisPdf ad={t.name} anahtar={koc || t.exam_date <= bugun()} />
         {koc && (
           <>
             <Select className="h-9 w-32" aria-label={`${t.name} durumu`} value={t.coach_status ?? ""} onChange={(e) => islem.mutate({ tur: "durum", id: t.id, durum: e.target.value || null })}>

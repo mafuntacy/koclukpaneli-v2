@@ -82,7 +82,7 @@ export function TopluDeneme({ ogrenciler, bitti }: { ogrenciler: OgrenciKaydi[];
               <thead>
                 <tr className="bg-muted text-left align-bottom text-xs">
                   <th className="sticky left-0 z-10 bg-muted p-2 font-semibold">Öğrenci</th>
-                  {sutunlar.map((b) => <th key={b.key} className="max-w-28 p-2 text-center font-semibold">{b.label} <span className="font-normal text-muted-foreground">({b.total})</span></th>)}
+                  {sutunlar.map((b) => <th key={b.key} className="max-w-28 p-2 text-center font-semibold">{b.label} <span className="font-normal text-muted-foreground">({b.total})</span>{"sorular" in b && b.sorular && <span className="block font-normal text-muted-foreground">Soru {b.sorular}</span>}</th>)}
                   <th className="bg-muted p-2 text-right font-semibold sm:sticky sm:right-0">Net</th>
                 </tr>
               </thead>

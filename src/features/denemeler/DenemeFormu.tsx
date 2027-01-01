@@ -87,7 +87,7 @@ export function DenemeFormu({ ogrenci, deneme, kapat }: { ogrenci: Ogrenci; dene
             <tbody>
               {girilecek.map((b) => (
                 <tr key={b.key}>
-                  <td className="py-1 pr-2">{b.label}{tur !== "brans" && <span className="text-muted-foreground"> ({b.total})</span>}</td>
+                  <td className="py-1 pr-2">{b.label}{tur !== "brans" && <span className="text-muted-foreground"> ({b.total})</span>}{"sorular" in b && b.sorular && <span className="block text-xs text-muted-foreground">Soru {b.sorular}</span>}</td>
                   {(["correct", "wrong"] as const).map((alan) => (
                     <td key={alan} className="py-1 pr-1">
                       <Input type="number" inputMode="numeric" min={0} max={b.total} aria-label={`${b.label} ${alan === "correct" ? "doğru" : "yanlış"}`}

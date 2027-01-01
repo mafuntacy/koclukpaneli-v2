@@ -9,7 +9,7 @@ export type OneriOdevi = Pick<Odev, "id" | "subject" | "topic" | "target_count" 
 export type OneriDenemesi = Pick<Deneme, "kind" | "exam_date" | "total" | "exam_sections">;
 
 export const ONERI_NOTU = "Deneme analizi önerisi";
-const DIL = new Set<DenemeTuru>(["ydt", "yds", "yokdil", "kpds", "kpds80"]);
+const DIL = new Set<DenemeTuru>(["ydt", "yds", "yds100", "yds2001", "yokdil", "kpds", "kpds80"]);
 
 const sade = (s: string) => s.toLocaleLowerCase("tr").replace(/ı/g, "i").replace(/\s+/g, "");
 /** Aynı konu üç sınavda ve eski ödevlerde farklı adlarla geçiyor. */

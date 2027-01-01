@@ -51,5 +51,14 @@ test("2014 öncesi üniversite sınavları", () => {
   for (const ad of ["2008 YDS", "YDS 2008 İngilizce", "2008 ÖSS Dil", "2008 ÖSYS YDS"]) expect(pdf(ad), ad).toContain("yds2008ingilizce.pdf");
   for (const ad of ["2012 LYS-5", "LYS 5 2012", "2012 LYS İngilizce"]) expect(pdf(ad), ad).toContain("/192.pdf");
   expect(pdf("2016 LYS-5 İngilizce")).toContain("LYS5_INGILIZCE26062016");
-  for (const ad of ["2012 LYS", "2008 ÖSS", "2005 YDS", "2011 LYS-5", "2008 YDS sonbahar"]) expect(pdf(ad), ad).toBe("");
+  for (const ad of ["2012 LYS", "2008 ÖSS", "1999 YDS", "2011 LYS-5", "2008 YDS sonbahar"]) expect(pdf(ad), ad).toBe("");
+});
+
+test("2000-2009 YDS'nin her yılı ve ayrı cevap anahtarı var", () => {
+  for (let yil = 2000; yil <= 2009; yil++) {
+    const [c] = cikmisKesin(`${yil} YDS`);
+    expect(c?.anahtar, String(yil)).toMatch(/^https:/);
+    expect(c!.anahtar).not.toBe(c!.pdf);
+  }
+  expect(cikmisKesin("2010 LYS-5")[0]!.anahtar).toContain("297.pdf");
 });

@@ -11,7 +11,7 @@ export type PlanSatiri = { tarih: string; tur: string; ad: string; sinav: Cikmis
 export function sinavTuru(c: CikmisSinav): string {
   if (c.sinav === "kpds") return c.yil === 2012 ? TUR_ADI.kpds80 : TUR_ADI.kpds;
   if (c.sinav === "yokdil") return TUR_ADI.yokdil;
-  if (c.sinav === "yds") return c.yil >= 2013 ? TUR_ADI.yds : c.yil === 2001 ? "Eski YDS 2001" : "Eski YDS";
+  if (c.sinav === "yds") return c.yil >= 2013 ? TUR_ADI.yds : c.yil <= 2002 ? TUR_ADI.yds2001 : TUR_ADI.yds100;
   return TUR_ADI.ydt;
 }
 
