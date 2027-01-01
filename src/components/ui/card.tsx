@@ -53,7 +53,7 @@ export function Ilerleme({ deger, en, ad, className }: { deger: number; en: numb
   const oran = en > 0 ? Math.max(0, Math.min(1, deger / en)) * 100 : 0;
   return (
     <div role="progressbar" aria-label={ad} aria-valuemin={0} aria-valuemax={en} aria-valuenow={Math.min(deger, en)} className={cn("h-2.5 overflow-hidden rounded-full bg-muted", className)}>
-      <div className="h-full rounded-full bg-linear-to-r from-primary to-[oklch(0.62_0.12_178)] transition-[width] duration-500" style={{ width: `${oran}%` }} />
+      <div className="h-full rounded-full bg-linear-to-r from-primary to-primary-light transition-[width] duration-500" style={{ width: `${oran}%` }} />
     </div>
   );
 }
