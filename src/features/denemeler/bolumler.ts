@@ -129,7 +129,7 @@ export const TUR_ADI: Record<DenemeTuru, string> = {
 /** Öğrencinin girebileceği deneme türleri; ilki varsayılandır. */
 export function denemeTurleri(sinav: Sinav): DenemeTuru[] {
   if (sinav === "LGS") return ["lgs"];
-  if (sinav === "YDT") return ["ydt", "tyt"];
+  if (sinav === "YDT") return ["ydt", "yds", "tyt"];
   if (sinav === "YDS") return ["yds", "yokdil", "tyt"];
   return ["tyt", "ayt", "kazanim", "brans"];
 }
