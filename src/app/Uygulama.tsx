@@ -19,6 +19,7 @@ import { OgrenciSayfasi } from "@/features/ogrenciler/OgrenciSayfasi";
 import { RaporlarSayfasi } from "@/features/rapor/RaporlarSayfasi";
 import { TemaSecici } from "@/features/tema/TemaSecici";
 import { TopluSayfasi } from "@/features/toplu/TopluSayfasi";
+import { AylikMesajlar } from "@/features/veli/AylikMesajlar";
 import { VeliSayfasi } from "@/features/veli/VeliSayfasi";
 import { supabaseHazir } from "@/lib/supabase";
 import { cn, hataMetni } from "@/lib/utils";
@@ -80,6 +81,7 @@ export function Uygulama() {
               <Route path="/koc/ogrenci/:id" element={<Yalniz izin={(h) => h.koc?.status === "approved"}><OgrenciDetaySayfasi /></Yalniz>} />
               <Route path="/koc/toplu" element={<Yalniz izin={(h) => h.koc?.status === "approved"}><TopluSayfasi /></Yalniz>} />
               <Route path="/koc/raporlar" element={<Yalniz izin={(h) => h.koc?.status === "approved"}><RaporlarSayfasi /></Yalniz>} />
+              <Route path="/koc/veli-mesajlari" element={<Yalniz izin={(h) => h.koc?.status === "approved"}><AylikMesajlar /></Yalniz>} />
               <Route path="/ogrenci" element={<Yalniz izin={(h) => Boolean(h.ogrenci)}><OgrenciSayfasi /></Yalniz>} />
               <Route path="/yonetici" element={<Yalniz izin={(h) => h.yonetici}><YoneticiSayfasi /></Yalniz>} />
               <Route path="*" element={<Card title="Sayfa bulunamadı"><Link to="/" className="text-primary underline">Ana sayfaya dön</Link></Card>} />
