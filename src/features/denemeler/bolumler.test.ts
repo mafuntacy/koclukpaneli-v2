@@ -9,4 +9,16 @@ test("bölümlerin soru toplamları sınavla uyuşur", () => {
   expect(toplam(bolumler("kazanim", "EA"))).toBe(90);
   for (const alan of ["EA", "SAY", "SOZ"] as const) expect(toplam(bolumler("ayt", alan)), alan).toBe(80);
   for (const dil of ["ydt", "yds", "yokdil"] as const) expect(toplam(bolumler(dil, "YDS")), dil).toBe(80);
+  for (const eski of ["yds100", "yds2001"] as const) expect(toplam(bolumler(eski, "YDT")), eski).toBe(100);
+});
+
+test("eski YDS'de soru numaraları 1-100'ü bir kez kapsar ve bölüm toplamlarıyla uyuşur", () => {
+  for (const eski of ["yds100", "yds2001"] as const) {
+    const hepsi = bolumler(eski, "YDT").flatMap((b) => {
+      const no = (([ilk, son]) => Array.from({ length: son! - ilk! + 1 }, (_, i) => ilk! + i))(b.sorular!.split("-").map(Number));
+      expect(no.length, b.label).toBe(b.total);
+      return no;
+    });
+    expect(hepsi.sort((a, b) => a - b)).toEqual(Array.from({ length: 100 }, (_, i) => i + 1));
+  }
 });

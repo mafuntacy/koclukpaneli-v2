@@ -1,7 +1,8 @@
 import type { DenemeTuru } from "@/lib/net";
 import type { Sinav } from "@/features/ogrenciler/sinavlar";
 
-export type Bolum = { key: string; label: string; total: number; group?: string };
+/** sorular: kitapçıktaki soru numaraları; anahtarla kontrol ederken sayımı kolaylaştırır. */
+export type Bolum = { key: string; label: string; total: number; group?: string; sorular?: string };
 
 // Bölüm anahtarları kayıtlı sonuçlarda kullanılır, değiştirilmemeli.
 const TYT = [
@@ -67,6 +68,35 @@ const YDS: Bolum[] = [
   { key: "yds-paragraph", label: "Paragraf Tamamlama", total: 4 },
   { key: "yds-irrelevant", label: "Anlamı Bozan Cümle", total: 5 },
 ];
+// Üniversite girişindeki eski YDS: 100 soru. yds100: 2003-2009, yds2001: 2000-2002 dağılımı.
+const YDS100: Bolum[] = [
+  { key: "yds100-vocab", label: "Kelime Bilgisi", total: 10, sorular: "1-10" },
+  { key: "yds100-grammar", label: "Dilbilgisi", total: 12, sorular: "11-22" },
+  { key: "yds100-cloze", label: "Cloze Test", total: 10, sorular: "23-32" },
+  { key: "yds100-sentence", label: "Cümle Tamamlama", total: 10, sorular: "33-42" },
+  { key: "yds100-question", label: "Cevaba Uygun Soruyu Bulma", total: 4, sorular: "43-46" },
+  { key: "yds100-translation-en-tr", label: "İngilizce - Türkçe Çeviri", total: 4, sorular: "47-50" },
+  { key: "yds100-translation-tr-en", label: "Türkçe - İngilizce Çeviri", total: 4, sorular: "51-54" },
+  { key: "yds100-reading", label: "Okuma Parçaları", total: 21, sorular: "55-75" },
+  { key: "yds100-restatement", label: "Yakın Anlamlı Cümleyi Bulma", total: 5, sorular: "76-80" },
+  { key: "yds100-paragraph", label: "Paragraf Tamamlama", total: 5, sorular: "81-85" },
+  { key: "yds100-situation", label: "Verilen Durumda Söylenecek Sözü Bulma", total: 5, sorular: "86-90" },
+  { key: "yds100-dialogue", label: "Diyalog Tamamlama", total: 5, sorular: "91-95" },
+  { key: "yds100-irrelevant", label: "Anlam Bütünlüğünü Bozan Cümle", total: 5, sorular: "96-100" },
+];
+const YDS2001: Bolum[] = [
+  { key: "yds2001-vocab", label: "Kelime Bilgisi", total: 6, sorular: "1-6" },
+  { key: "yds2001-grammar", label: "Dilbilgisi", total: 12, sorular: "7-18" },
+  { key: "yds2001-sentence", label: "Cümle Tamamlama", total: 6, sorular: "19-24" },
+  { key: "yds2001-translation-en-tr", label: "İngilizce - Türkçe Çeviri", total: 8, sorular: "25-32" },
+  { key: "yds2001-translation-tr-en", label: "Türkçe - İngilizce Çeviri", total: 8, sorular: "33-40" },
+  { key: "yds2001-reading", label: "Okuma Parçaları", total: 21, sorular: "41-61" },
+  { key: "yds2001-restatement", label: "Yakın Anlamlı Cümleyi Bulma", total: 7, sorular: "62-68" },
+  { key: "yds2001-paragraph", label: "Paragraf Tamamlama", total: 8, sorular: "69-76" },
+  { key: "yds2001-situation", label: "Verilen Durumda Söylenecek Sözü Bulma", total: 8, sorular: "77-84" },
+  { key: "yds2001-dialogue", label: "Diyalog Tamamlama", total: 8, sorular: "85-92" },
+  { key: "yds2001-irrelevant", label: "Anlam Bütünlüğünü Bozan Cümle", total: 8, sorular: "93-100" },
+];
 const YOKDIL: Bolum[] = [
   { key: "yokdil-vocab", label: "Kelime Bilgisi", total: 6 },
   { key: "yokdil-grammar", label: "Dilbilgisi", total: 14 },
@@ -122,14 +152,14 @@ const ALAN_GRUPLARI: Partial<Record<Sinav, string[]>> = {
 };
 
 export const TUR_ADI: Record<DenemeTuru, string> = {
-  tyt: "TYT", ayt: "AYT", ydt: "YDT", yds: "YDS", yokdil: "YÖKDİL", lgs: "LGS",
+  tyt: "TYT", ayt: "AYT", ydt: "YDT", yds: "YDS", yds100: "Eski YDS 2003-2009", yds2001: "Eski YDS 2000-2002", yokdil: "YÖKDİL", lgs: "LGS",
   genel: "Genel", kazanim: "Kazanım kavrama", brans: "Branş",
 };
 
 /** Öğrencinin girebileceği deneme türleri; ilki varsayılandır. */
 export function denemeTurleri(sinav: Sinav): DenemeTuru[] {
   if (sinav === "LGS") return ["lgs"];
-  if (sinav === "YDT") return ["ydt", "yds", "tyt"];
+  if (sinav === "YDT") return ["ydt", "yds", "yds100", "yds2001", "tyt"];
   if (sinav === "YDS") return ["yds", "yokdil", "tyt"];
   return ["tyt", "ayt", "kazanim", "brans"];
 }
@@ -141,6 +171,8 @@ export function bolumler(tur: DenemeTuru, sinav: Sinav): Bolum[] {
     case "ayt": return AYT.filter((b) => ALAN_GRUPLARI[sinav]?.includes(b.group));
     case "ydt": return YDT;
     case "yds": return YDS;
+    case "yds100": return YDS100;
+    case "yds2001": return YDS2001;
     case "yokdil": return YOKDIL;
     case "lgs": return LGS;
     case "kazanim": return KAZANIM;
@@ -154,6 +186,6 @@ export function bolumAdi(tur: DenemeTuru, sinav: Sinav, key: string): string {
   return bolumler(tur, sinav).find((b) => b.key === key)?.label ?? ESKI[key] ?? key;
 }
 
-const TUM: Partial<Record<DenemeTuru, Bolum[]>> = { tyt: TYT, ayt: AYT, ydt: YDT, yds: YDS, yokdil: YOKDIL, lgs: LGS, kazanim: KAZANIM, brans: BRANS };
+const TUM: Partial<Record<DenemeTuru, Bolum[]>> = { tyt: TYT, ayt: AYT, ydt: YDT, yds: YDS, yds100: YDS100, yds2001: YDS2001, yokdil: YOKDIL, lgs: LGS, kazanim: KAZANIM, brans: BRANS };
 /** Alan ayrımı yapmadan bölümün tanımı. */
 export const bolumBul = (tur: DenemeTuru, key: string) => TUM[tur]?.find((b) => b.key === key);

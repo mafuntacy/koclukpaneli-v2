@@ -1,4 +1,4 @@
-export type DenemeTuru = "tyt" | "ayt" | "ydt" | "yds" | "yokdil" | "lgs" | "genel" | "kazanim" | "brans";
+export type DenemeTuru = "tyt" | "ayt" | "ydt" | "yds" | "yds100" | "yds2001" | "yokdil" | "lgs" | "genel" | "kazanim" | "brans";
 export type Sonuc = { correct: number; wrong: number };
 
 /**
