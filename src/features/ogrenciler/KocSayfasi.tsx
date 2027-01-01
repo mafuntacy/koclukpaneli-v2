@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Avatar, Bos, Card, Etiket, Hata, Sayi, Yukleniyor } from "@/components/ui/card";
 import { Field, Input, Select } from "@/components/ui/field";
 import { BildirimDaveti } from "@/features/bildirim/Ayarlar";
+import { EksikSonuclar } from "@/features/denemeler/EksikSonuclar";
 import { useHesap, useOturum } from "@/features/hesap/oturum";
 import { Lig } from "@/features/lig/Lig";
 import { supabase } from "@/lib/supabase";
@@ -123,6 +124,7 @@ export function KocSayfasi() {
           {ogrenciler.isSuccess && liste.length === 0 && <div className="mt-3"><Bos>{ara ? "Eşleşen öğrenci yok." : "Henüz öğrenci eklemedin."}</Bos></div>}
         </Card>
         <div className="grid min-w-0 gap-4">
+          <EksikSonuclar uid={uid} />
           {ogrenciler.data && durumlar.data && (
             <Card title="İlgilenmen gerekenler" icon={TriangleAlert}>
               {dikkat.length === 0 && <Bos>Şu an her şey yolunda.</Bos>}

@@ -178,6 +178,39 @@ set role authenticated;
 select pg_temp.login(:'ogr1');
 insert into public.exam_applications(student_id) values (:'s1');
 select pg_temp.beklenen('dönem içinde başvurdum denir', (select count(*) = 1 from public.exam_applications));
+-- Deneme hatırlatmaları: sabit bir günde (2030-03-09 cumartesi), Türkiye saatiyle
+reset role;
+insert into public.exam_schedule(student_id, exam_date, kind, name) values (:'s1', '2030-03-09', 'YDT', '2018 YDT'), (:'s1', '2030-03-10', 'YDT', '2023 YDT');
+create function pg_temp.haber(u uuid) returns text language sql as
+  $$ select coalesce(string_agg(title || '=' || body, '|' order by title, body), '') from public.notifications where user_id = u and (ref like 'takvim:%' or ref like 'sonuc-%') $$;
+select public.exam_reminders('2030-03-08 23:30+03'), public.exam_reminders('2030-03-09 08:00+03');
+select pg_temp.beklenen('gece haber gitmez', pg_temp.haber(:'ogr1') = '');
+select public.exam_reminders('2030-03-09 13:00+03');
+select pg_temp.beklenen('öğleden sonra yalnız yarınki haber verilir', pg_temp.haber(:'ogr1') = 'Yarın denemen var=2023 YDT');
+select public.exam_reminders('2030-03-09 09:00+03'), public.exam_reminders('2030-03-10 09:00+03');
+select pg_temp.beklenen('kaçan deneme sabah bugün diye gider, ertesi gün sonuç istenir, aynı deneme iki kez haber verilmez',
+  pg_temp.haber(:'ogr1') = 'Bugün denemen var=2018 YDT|Deneme sonucunu girmeyi unutma=2018 YDT: doğru ve yanlış sayılarını gir, koçun netini görsün.|Yarın denemen var=2023 YDT');
+select pg_temp.beklenen('koça sabah gitmez', pg_temp.haber(:'koc1') = '');
+-- "Çözdüm" işareti sonuç sayılmaz; 2018'in sonucu 2023'ün yerine geçmez.
+update public.exam_schedule set marked_solved = true where name in ('2018 YDT', '2023 YDT');
+select public.exam_reminders('2030-03-10 20:00+03'), public.exam_reminders('2030-03-10 21:00+03');
+select pg_temp.beklenen('koça akşam liste bir kez gider', pg_temp.haber(:'koc1') = 'Dünkü denemenin sonucunu girmeyenler=Ali Veli (2018 YDT)');
+insert into public.exams(student_id, kind, name, exam_date) values (:'s1', 'ydt', 'ydt 2018', '2030-03-10');
+select pg_temp.beklenen('sonuç yalnız kendi sınavını kapatır', (select string_agg(name, ',') = '2023 YDT' from public.scheduled_exams_without_result('2030-03-09', '2030-03-10')));
+update public.exam_schedule set coach_status = 'missed' where name = '2023 YDT';
+select pg_temp.beklenen('koçun kararı hatırlatmayı durdurur', (select count(*) = 0 from public.scheduled_exams_without_result('2030-03-09', '2030-03-10')));
+delete from public.notifications where ref like 'takvim:%' or ref like 'sonuc-%';
+delete from public.exams where name = 'ydt 2018';
+delete from public.exam_schedule where exam_date > '2030-01-01';
+set role authenticated;
+select pg_temp.login(:'koc1');
+insert into public.exam_schedule(student_id, exam_date, kind, name, marked_solved) values (:'s1', (now() at time zone 'Europe/Istanbul')::date - 1, 'LGS', 'Eksik', true);
+select pg_temp.beklenen('koç eksik sonucu görür, işaret de görünür', (select count(*) = 1 and bool_and(marked_solved) and bool_and(full_name = 'Ali Veli') from public.missing_exam_results()));
+select pg_temp.login(:'koc2');
+select pg_temp.beklenen('başka koç eksik sonucu görmez', (select count(*) = 0 from public.missing_exam_results()));
+select pg_temp.login(:'ogr1');
+select pg_temp.reddedilir('öğrenci hatırlatma çalıştıramaz', 'select public.exam_reminders()');
+select pg_temp.reddedilir('bütün eksikler tarayıcıdan okunamaz', 'select * from public.scheduled_exams_without_result(current_date - 9, current_date)');
 -- Bildirim teslimi, hazır plan, toplu deneme, dosyalar
 set role authenticated;
 select pg_temp.login(:'ogr1');
