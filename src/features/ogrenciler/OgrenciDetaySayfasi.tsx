@@ -1,22 +1,14 @@
-import { useQuery } from "@tanstack/react-query";
 import { ChevronLeft } from "lucide-react";
 import { Link, useParams } from "react-router";
 import { Avatar, Card, Hata, Yukleniyor } from "@/components/ui/card";
-import { supabase } from "@/lib/supabase";
 import { hataMetni } from "@/lib/utils";
 import { OgrenciSekmeleri } from "./OgrenciSekmeleri";
-import { sinavAdi, sinifAdi, type Ogrenci } from "./sinavlar";
+import { sinavAdi, sinifAdi } from "./sinavlar";
+import { useOgrenci } from "./useOgrenci";
 
 export function OgrenciDetaySayfasi() {
   const id = useParams().id!;
-  const { data, error, isPending } = useQuery({
-    queryKey: ["ogrenci", id],
-    queryFn: async () => {
-      const { data, error } = await supabase.from("students").select("id, coach_id, full_name, exam_type, grade").eq("id", id).maybeSingle();
-      if (error) throw error;
-      return data as Ogrenci | null;
-    },
-  });
+  const { data, error, isPending } = useOgrenci(id);
   if (isPending) return <Yukleniyor />;
   if (error) return <Hata>{hataMetni(error)}</Hata>;
   if (!data) return <Card title="Öğrenci bulunamadı"><Link to="/koc" className="text-primary underline">Listeye dön</Link></Card>;

@@ -18,6 +18,7 @@ import { siradakiler, useRozetler, useSayilar } from "@/features/rozetler/rozet"
 import { RozetKutusu } from "@/features/rozetler/Rozetler";
 import { BasvuruKarti } from "@/features/sayac/BasvuruKarti";
 import { SinavSayaclari } from "@/features/sayac/SinavSayaclari";
+import { SezonDaveti } from "@/features/sezon/SezonDaveti";
 import { supabase } from "@/lib/supabase";
 import { bugun, gunAyYaz, gunYaz } from "@/lib/tarih";
 import { cn, hataMetni } from "@/lib/utils";
@@ -50,6 +51,7 @@ export function BugunSayfasi({ ogrenci, git }: { ogrenci: Ogrenci; git: (s: Sekm
         <SinavSayaclari ogrenci={ogrenci} />
       </section>
       {hata && <Hata>{hataMetni(hata)}</Hata>}
+      <SezonDaveti adres="/ogrenci/sezon" />
       <BildirimDaveti uid={uid} />
       <BasvuruKarti ogrenci={ogrenci} />
       <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
