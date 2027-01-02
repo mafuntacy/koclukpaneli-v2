@@ -10,6 +10,7 @@ import { SINAVLAR, SINIFLAR, type Ogrenci } from "@/features/ogrenciler/sinavlar
 import { sayiYaDaBos } from "@/features/program/program";
 import { useSayilar } from "@/features/rozetler/rozet";
 import { BasvuruKarti } from "@/features/sayac/BasvuruKarti";
+import { SezonDaveti } from "@/features/sezon/SezonDaveti";
 import { VeliBaglantisi } from "@/features/veli/VeliBaglantisi";
 import { supabase } from "@/lib/supabase";
 import { hataMetni } from "@/lib/utils";
@@ -32,6 +33,7 @@ export function KocOzeti({ ogrenci }: { ogrenci: Ogrenci }) {
         <Sayi icon={BookOpenCheck} deger={s?.homework_done ?? "…"} ad="teslim edilen ödev" renk="iyi" />
         <Sayi icon={Clock3} deger={s ? `${netYaz(Math.round(s.minutes / 6) / 10)} sa` : "…"} ad="toplam çalışma" />
       </div>
+      <SezonDaveti adres={`/koc/ogrenci/${ogrenci.id}/sezon`} koc />
       <Hedefler ogrenci={ogrenci} denemeler={denemeler.data ?? []} baslik="Hedefler" />
       <BasvuruKarti ogrenci={ogrenci} koc />
       <BilgiFormu ogrenci={ogrenci} />
