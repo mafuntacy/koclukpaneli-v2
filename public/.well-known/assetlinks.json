@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.koclukpaneli",
+      "sha256_cert_fingerprints": ["A8:B6:75:6C:3A:D2:10:7E:93:84:20:83:2B:3E:7C:4A:D4:59:A2:7B:22:61:B3:68:91:76:2A:28:12:98:C3:A9"]
+    }
+  }
+]

@@ -16,3 +16,8 @@ supabase/.branches
 *.backup.7z
 *.csv
 tasima_*.csv
+# Android imza anahtarı depoya girmez
+*.keystore
+*.jks
+*.p12
+/android/proje/
